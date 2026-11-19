@@ -28,14 +28,14 @@ export function KnightLogo({
     <svg viewBox="0 0 100 100" fill="none" className={className} aria-hidden="true">
       <defs>
         <linearGradient id={ringGradId} x1="12" y1="12" x2="88" y2="88" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#D552A3" />
-          <stop offset="52%" stopColor="#8E1EA2" />
-          <stop offset="100%" stopColor="#542177" />
+          <stop offset="0%" stopColor="#38bdf8" />
+          <stop offset="52%" stopColor="#0284c7" />
+          <stop offset="100%" stopColor="#070c14" />
         </linearGradient>
         <radialGradient id={discGradId} cx="42%" cy="38%" r="62%">
-          <stop offset="0%" stopColor="#8E1EA2" />
-          <stop offset="60%" stopColor="#542177" />
-          <stop offset="100%" stopColor="#281042" />
+          <stop offset="0%" stopColor="#1c2d3f" />
+          <stop offset="60%" stopColor="#0e1824" />
+          <stop offset="100%" stopColor="#04070c" />
         </radialGradient>
       </defs>
       <path
@@ -44,14 +44,10 @@ export function KnightLogo({
       />
       <path
         d="M 19 20.5 C 27.5 11.5, 40 7, 54 7.8 C 73 9, 88 22, 92 40.5 C 87 24.5, 72 12.5, 53.5 11.2 C 40.5 10.2, 28.5 13.5, 19 20.5 Z"
-        fill="#98E8DE"
-      />
-      <path
-        d="M 81.5 79 C 72.5 88.5, 59.5 93.2, 45 92 C 26.5 90.5, 11.5 76, 8.5 57.5 C 12.5 74, 27 86.5, 45 88.2 C 59.5 89.5, 72.5 85.5, 81.5 79 Z"
-        fill="#D552A3"
+        fill="#38bdf8"
       />
       <circle cx="50" cy="50" r="35" fill={`url(#${discGradId})`} />
-      <path fillRule="evenodd" clipRule="evenodd" d={KNIGHT_HORSE_PATH} fill="#98E8DE" />
+      <path fillRule="evenodd" clipRule="evenodd" d={KNIGHT_HORSE_PATH} fill="#38bdf8" />
     </svg>
   );
 }

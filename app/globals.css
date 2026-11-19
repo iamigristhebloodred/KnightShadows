@@ -3,61 +3,78 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  /* Core Surfaces */
-  --ks-bg: #ffffff;
-  --ks-mist: #f5f1fa;
-  --ks-surface: #ffffff;
-  --ks-surface-alt: #faf7fd;
+  /* Nordic Horizon Palette (Stripe / Tailwind / Glacial Navy & Mint) */
+  --ks-bg: #070c14;
+  --ks-mist: #0c1320;
+  --ks-surface: #0e1824;
+  --ks-surface-alt: #132030;
 
-  /* Brand Palette: #542177, #8E1EA2, #D552A3, #98E8DE */
-  --ks-plum: #542177;       /* rgb(84, 33, 119) */
-  --ks-orchid: #8e1ea2;     /* rgb(142, 30, 162) */
-  --ks-magenta: #d552a3;    /* rgb(213, 82, 163) */
-  --ks-mint: #98e8de;       /* rgb(152, 232, 222) */
+  /* Deep Dark Bands */
+  --ks-dark-band: #04070c;
+  --ks-dark-elevated: #0a101b;
+  --ks-dark-card: #0e1824;
 
-  /* Deep Dark Band Tokens */
-  --ks-dark-band: #140721;
-  --ks-dark-elevated: #1e0c31;
-  --ks-dark-card: #281042;
+  /* Ice Sky Blue Primary Accent */
+  --ks-cyan: #38bdf8;
+  --ks-cyan-hover: #7dd3fc;
+  --ks-cyan-subtle: rgba(56, 189, 248, 0.12);
 
-  /* High-Contrast Typography */
-  --ks-text: #140721;
-  --ks-text-secondary: #38214e;
-  --ks-text-muted: #5b3f77;
+  /* Mint Emerald Secondary Accent */
+  --ks-mint: #34d399;
+  --ks-mint-hover: #6ee7b7;
 
-  --ks-text-on-dark: #fbf9fe;
-  --ks-text-on-dark-muted: #dfd3ee;
+  /* Glacial Navy Carbon Shades */
+  --ks-carbon: #1c2d3f;
+  --ks-carbon-deep: #0a101b;
+  --ks-carbon-card: #0e1824;
 
-  /* Light-Mode High-Contrast Accent Tokens */
-  --ks-accent: #542177;
-  --ks-accent-bright: #8e1ea2;
-  --ks-signal: #98e8de;
+  /* Typography */
+  --ks-text: #ffffff;
+  --ks-text-secondary: #93c5fd;
+  --ks-text-muted: #64748b;
 
-  --ks-border: #d9cce8;
-  --ks-border-strong: #b69cd2;
-  --ks-border-dark: #542177;
+  --ks-text-on-dark: #ffffff;
+  --ks-text-on-dark-muted: #93c5fd;
+
+  /* High-Contrast Accents */
+  --ks-accent: #38bdf8;
+  --ks-accent-bright: #38bdf8;
+  --ks-accent-secondary: #34d399;
+  --ks-signal: #38bdf8;
+
+  --ks-border: #1c2d3f;
+  --ks-border-strong: #2d4560;
+  --ks-border-dark: #1c2d3f;
 }
 
 .dark {
-  --ks-bg: #0c0416;
-  --ks-mist: #140823;
-  --ks-surface: #1b0b2e;
-  --ks-surface-alt: #24103c;
+  --ks-bg: #070c14;
+  --ks-mist: #0c1320;
+  --ks-surface: #0e1824;
+  --ks-surface-alt: #132030;
 
-  --ks-dark-band: #080210;
-  --ks-dark-elevated: #140823;
-  --ks-dark-card: #210d38;
+  --ks-dark-band: #04070c;
+  --ks-dark-elevated: #0a101b;
+  --ks-dark-card: #0e1824;
 
-  --ks-text: #fbf9fe;
-  --ks-text-secondary: #e4d8f2;
-  --ks-text-muted: #c2b0d9;
+  --ks-cyan: #38bdf8;
+  --ks-cyan-hover: #7dd3fc;
+  --ks-cyan-subtle: rgba(56, 189, 248, 0.12);
 
-  --ks-accent: #98e8de;
-  --ks-accent-bright: #d552a3;
+  --ks-mint: #34d399;
+  --ks-mint-hover: #6ee7b7;
 
-  --ks-border: #381b57;
-  --ks-border-strong: #612c94;
-  --ks-border-dark: #542177;
+  --ks-text: #ffffff;
+  --ks-text-secondary: #93c5fd;
+  --ks-text-muted: #64748b;
+
+  --ks-accent: #38bdf8;
+  --ks-accent-bright: #38bdf8;
+  --ks-accent-secondary: #34d399;
+
+  --ks-border: #1c2d3f;
+  --ks-border-strong: #2d4560;
+  --ks-border-dark: #1c2d3f;
 }
 
 @theme inline {
@@ -71,13 +88,14 @@
     scroll-behavior: smooth;
     scroll-padding-top: 136px;
     overflow-x: clip;
+    background-color: var(--ks-bg);
   }
 
   body {
     background-color: var(--ks-bg);
     color: var(--ks-text);
     font-family: var(--font-sans);
-    @apply antialiased overflow-x-clip selection:bg-[#542177] selection:text-[#98E8DE] dark:selection:bg-[#98E8DE] dark:selection:text-[#140721];
+    @apply antialiased overflow-x-clip selection:bg-[#38bdf8] selection:text-[#030b14];
   }
 
   h1,
@@ -100,47 +118,71 @@
 
 @layer components {
   .ks-container {
-    @apply mx-auto w-full max-w-[1320px] px-4 sm:px-8 lg:px-12;
+    @apply mx-auto w-full max-w-[1280px] px-4 sm:px-8 lg:px-12;
   }
 
   .ks-subtitle {
     font-family: var(--font-mono);
-    @apply text-[11px] sm:text-xs font-semibold uppercase tracking-[0.16em];
+    @apply text-[11px] sm:text-xs font-bold uppercase tracking-[0.2em] text-[#38bdf8];
   }
 
   .ks-btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-[8px] px-5 py-3 text-sm font-semibold tracking-wide transition-all duration-200 ease-out active:scale-[0.98] cursor-pointer;
+    @apply inline-flex items-center justify-center gap-2 rounded-[6px] px-6 py-3 text-xs sm:text-sm font-bold uppercase tracking-wider transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer;
+  }
+
+  .ks-btn-cyan {
+    @apply inline-flex items-center justify-center gap-2 rounded-[6px] px-6 py-3 text-xs sm:text-sm font-bold uppercase tracking-wider transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer bg-[#38bdf8] text-[#030b14] hover:bg-[#7dd3fc] shadow-[0_0_18px_rgba(56,189,248,0.28)];
+  }
+
+  .ks-btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-[6px] px-6 py-3 text-xs sm:text-sm font-bold uppercase tracking-wider transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer border border-[#1c2d3f] bg-[#0c1320] text-[#93c5fd] hover:text-white hover:bg-[#101b2a] hover:border-[#38bdf8]/50;
   }
 
   .ks-btn-short {
-    @apply inline-flex items-center justify-center gap-2 rounded-[7px] px-4 py-2 text-xs font-semibold uppercase tracking-wider transition-all duration-200 ease-out active:scale-[0.98] cursor-pointer;
+    @apply inline-flex items-center justify-center gap-1.5 rounded-[5px] px-4 py-2 text-[11px] font-bold uppercase tracking-wider transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer;
   }
 
   .ks-card {
-    @apply transition-all duration-200 ease-out hover:-translate-y-0.5 hover:border-[#8E1EA2] dark:hover:border-[#98E8DE] hover:shadow-[0_14px_34px_-12px_rgba(84,33,119,0.25)] dark:hover:shadow-[0_14px_38px_-12px_rgba(152,232,222,0.16)];
+    @apply transition-all duration-200 ease-out hover:-translate-y-0.5 hover:border-[#2d4560] hover:shadow-[0_16px_36px_-12px_rgba(0,0,0,0.6)];
   }
 }
 
 @layer utilities {
-  .ks-grid-pattern {
-    background-image:
-      linear-gradient(to right, rgba(84, 33, 119, 0.08) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(84, 33, 119, 0.08) 1px, transparent 1px);
-    background-size: 48px 48px;
+  /* Precision Slanted Diagonal Hatch Pattern (Ice Sky Blue & Glacial Navy) */
+  .astral-hatch {
+    background-color: #0c1320;
+    background-image: repeating-linear-gradient(
+      -45deg,
+      #38bdf8,
+      #38bdf8 4px,
+      #0c1320 4px,
+      #0c1320 12px
+    );
   }
 
-  .dark .ks-grid-pattern {
+  .astral-hatch-subtle {
+    background-color: #0a101b;
+    background-image: repeating-linear-gradient(
+      -45deg,
+      rgba(56, 189, 248, 0.35),
+      rgba(56, 189, 248, 0.35) 3px,
+      transparent 3px,
+      transparent 10px
+    );
+  }
+
+  .ks-grid-pattern {
     background-image:
-      linear-gradient(to right, rgba(152, 232, 222, 0.08) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(152, 232, 222, 0.08) 1px, transparent 1px);
-    background-size: 48px 48px;
+      linear-gradient(to right, rgba(56, 189, 248, 0.04) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(56, 189, 248, 0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
   }
 
   .ks-dark-grid-pattern {
     background-image:
-      linear-gradient(to right, rgba(152, 232, 222, 0.09) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(213, 82, 163, 0.09) 1px, transparent 1px);
-    background-size: 40px 40px;
+      linear-gradient(to right, rgba(56, 189, 248, 0.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(56, 189, 248, 0.05) 1px, transparent 1px);
+    background-size: 36px 36px;
   }
 
   .ks-no-scrollbar {

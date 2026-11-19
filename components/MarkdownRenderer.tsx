@@ -20,20 +20,20 @@ function renderInline(text: string): React.ReactNode[] {
       nodes.push(
         <code
           key={key++}
-          className="rounded-[4px] border border-[var(--ks-border)] bg-[var(--ks-mist)] px-1.5 py-0.5 font-mono text-[0.86em] font-semibold text-[#542177] dark:text-[#98E8DE]"
+          className="rounded-[4px] border border-[#1c2d3f] bg-[#04070c] px-1.5 py-0.5 font-mono text-[0.86em] font-semibold text-[#38bdf8]"
         >
           {token.slice(1, -1)}
         </code>
       );
     } else if (token.startsWith('**')) {
       nodes.push(
-        <strong key={key++} className="font-semibold text-[var(--ks-text)]">
+        <strong key={key++} className="font-semibold text-white">
           {renderInline(token.slice(2, -2))}
         </strong>
       );
     } else if (token.startsWith('*')) {
       nodes.push(
-        <em key={key++} className="italic">
+        <em key={key++} className="italic text-[#93c5fd]">
           {renderInline(token.slice(1, -1))}
         </em>
       );
@@ -49,7 +49,7 @@ function renderInline(text: string): React.ReactNode[] {
               href={rawHref}
               target="_blank"
               rel="noreferrer"
-              className="font-semibold text-[#8E1EA2] underline decoration-[#8E1EA2]/40 underline-offset-4 hover:decoration-[#8E1EA2] dark:text-[#98E8DE] dark:decoration-[#98E8DE]/40 dark:hover:decoration-[#98E8DE]"
+              className="font-semibold text-[#38bdf8] underline decoration-[#38bdf8]/40 underline-offset-4 hover:decoration-[#38bdf8]"
             >
               {renderInline(label)}
             </a>
@@ -59,7 +59,7 @@ function renderInline(text: string): React.ReactNode[] {
             <Link
               key={key++}
               href={fileToHref(rawHref)}
-              className="font-semibold text-[#8E1EA2] underline decoration-[#8E1EA2]/40 underline-offset-4 hover:decoration-[#8E1EA2] dark:text-[#98E8DE] dark:decoration-[#98E8DE]/40 dark:hover:decoration-[#98E8DE]"
+              className="font-semibold text-[#38bdf8] underline decoration-[#38bdf8]/40 underline-offset-4 hover:decoration-[#38bdf8]"
             >
               {renderInline(label)}
             </Link>
@@ -69,7 +69,7 @@ function renderInline(text: string): React.ReactNode[] {
             <a
               key={key++}
               href={rawHref}
-              className="font-semibold text-[#8E1EA2] underline underline-offset-4 dark:text-[#98E8DE]"
+              className="font-semibold text-[#38bdf8] underline underline-offset-4"
             >
               {renderInline(label)}
             </a>
@@ -119,12 +119,12 @@ function MermaidPipelineCard() {
   ];
 
   return (
-    <div className="my-6 rounded-[12px] border border-[#542177] bg-[#140721] p-5 sm:p-6 text-[#FBF9FE]">
+    <div className="my-6 rounded-[14px] border border-[#1c2d3f] bg-[#0e1824] p-5 sm:p-6 text-white shadow-lg">
       <div className="mb-4 flex items-center justify-between">
-        <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#98E8DE]">
+        <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#38bdf8]">
           Pipeline Flow Diagram
         </span>
-        <span className="rounded bg-[#542177] px-2 py-0.5 font-mono text-[10px] font-bold text-[#98E8DE]">
+        <span className="rounded bg-[#04070c] border border-[#1c2d3f] px-2 py-0.5 font-mono text-[10px] font-bold text-[#34d399]">
           4-Stage Architecture
         </span>
       </div>
@@ -132,16 +132,16 @@ function MermaidPipelineCard() {
         {stages.map((st, idx) => (
           <div
             key={st.num}
-            className="relative rounded-[8px] border border-[#542177] bg-[#1E0C31] p-4"
+            className="relative rounded-[10px] border border-[#1c2d3f] bg-[#04070c] p-4"
           >
             <div className="flex items-center justify-between">
-              <span className="font-mono text-[11px] font-bold text-[#D552A3]">{st.num}</span>
-              <span className="font-mono text-[10px] text-[#98E8DE]">{st.crate}</span>
+              <span className="font-mono text-[11px] font-bold text-[#38bdf8]">{st.num}</span>
+              <span className="font-mono text-[10px] text-[#64748b]">{st.crate}</span>
             </div>
             <div className="mt-1.5 font-heading text-base font-bold text-white">
               {idx + 1}. {st.name}
             </div>
-            <p className="mt-2 font-mono text-[11px] leading-relaxed text-[#DFD3EE]">{st.detail}</p>
+            <p className="mt-2 font-mono text-[11px] leading-relaxed text-[#93c5fd]">{st.detail}</p>
           </div>
         ))}
       </div>
@@ -204,7 +204,7 @@ export default function MarkdownRenderer({ markdown }: { markdown: string }) {
 
     // Horizontal rule
     if (/^---+$/.test(line.trim())) {
-      blocks.push(<hr key={blockKey++} className="my-8 border-[var(--ks-border)]" />);
+      blocks.push(<hr key={blockKey++} className="my-8 border-[#1e293b]" />);
       i++;
       continue;
     }
@@ -216,11 +216,10 @@ export default function MarkdownRenderer({ markdown }: { markdown: string }) {
       const content = headingMatch[2].trim();
 
       if (level === 1) {
-        // Skip duplicate H1 inside body if already rendered in header, or render cleanly
         blocks.push(
           <h1
             key={blockKey++}
-            className="mb-4 font-heading text-3xl font-bold tracking-tight text-[var(--ks-text)] sm:text-4xl"
+            className="mb-4 font-heading text-3xl font-bold tracking-tight text-white sm:text-4xl"
           >
             {renderInline(content)}
           </h1>
@@ -231,11 +230,11 @@ export default function MarkdownRenderer({ markdown }: { markdown: string }) {
           <h2
             key={blockKey++}
             id={id}
-            className="mt-10 mb-4 scroll-mt-32 border-b border-[var(--ks-border)] pb-2 font-heading text-2xl font-bold tracking-tight text-[var(--ks-text)]"
+            className="mt-10 mb-4 scroll-mt-32 border-b border-[#1c2d3f] pb-2 font-heading text-2xl font-bold tracking-tight text-white"
           >
             <a href={`#${id}`} className="group inline-flex items-center gap-2">
               <span>{renderInline(content)}</span>
-              <span className="font-mono text-base text-[var(--ks-accent-bright)] opacity-0 transition-opacity group-hover:opacity-100">
+              <span className="font-mono text-base text-[#38bdf8] opacity-0 transition-opacity group-hover:opacity-100">
                 #
               </span>
             </a>
@@ -247,11 +246,11 @@ export default function MarkdownRenderer({ markdown }: { markdown: string }) {
           <h3
             key={blockKey++}
             id={id}
-            className="mt-7 mb-3 scroll-mt-32 font-heading text-xl font-bold text-[var(--ks-text)]"
+            className="mt-7 mb-3 scroll-mt-32 font-heading text-xl font-bold text-white"
           >
             <a href={`#${id}`} className="group inline-flex items-center gap-1.5">
               <span>{renderInline(content)}</span>
-              <span className="font-mono text-sm text-[var(--ks-accent-bright)] opacity-0 transition-opacity group-hover:opacity-100">
+              <span className="font-mono text-sm text-[#38bdf8] opacity-0 transition-opacity group-hover:opacity-100">
                 #
               </span>
             </a>
@@ -259,7 +258,7 @@ export default function MarkdownRenderer({ markdown }: { markdown: string }) {
         );
       } else {
         blocks.push(
-          <h4 key={blockKey++} className="mt-5 mb-2 font-heading text-base font-bold text-[var(--ks-text)]">
+          <h4 key={blockKey++} className="mt-5 mb-2 font-heading text-base font-bold text-white">
             {renderInline(content)}
           </h4>
         );
@@ -289,23 +288,23 @@ export default function MarkdownRenderer({ markdown }: { markdown: string }) {
       blocks.push(
         <div
           key={blockKey++}
-          className="my-6 overflow-x-auto ks-no-scrollbar rounded-[10px] border border-[var(--ks-border)] bg-[var(--ks-surface)]"
+          className="my-6 overflow-x-auto ks-no-scrollbar rounded-[12px] border border-[#1c2d3f] bg-[#0e1824]"
         >
           <table className="w-full min-w-[540px] text-left text-sm">
-            <thead className="bg-[var(--ks-mist)] font-mono text-xs uppercase tracking-wider text-[var(--ks-text)]">
+            <thead className="bg-[#04070c] border-b border-[#1c2d3f] font-mono text-xs uppercase tracking-wider text-[#64748b]">
               <tr>
                 {headers.map((h, hi) => (
-                  <th key={hi} className="px-4 py-3 font-bold">
+                  <th key={hi} className="px-4 py-3 font-bold text-white">
                     {renderInline(h)}
                   </th>
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-[var(--ks-border)]">
+            <tbody className="divide-y divide-[#1c2d3f]">
               {rows.map((row, ri) => (
-                <tr key={ri} className="hover:bg-[var(--ks-mist)]/50">
+                <tr key={ri} className="hover:bg-[#132030]">
                   {row.map((cell, ci) => (
-                    <td key={ci} className="px-4 py-3 align-top text-[var(--ks-text-secondary)] leading-relaxed">
+                    <td key={ci} className="px-4 py-3 align-top text-[#93c5fd] leading-relaxed">
                       {renderInline(cell)}
                     </td>
                   ))}
@@ -338,7 +337,7 @@ export default function MarkdownRenderer({ markdown }: { markdown: string }) {
       blocks.push(
         <Tag
           key={blockKey++}
-          className={`my-4 space-y-2 pl-5 text-[var(--ks-text-secondary)] ${
+          className={`my-4 space-y-2 pl-5 text-[#93c5fd] ${
             isOrdered ? 'list-decimal' : 'list-disc'
           }`}
         >
@@ -346,7 +345,7 @@ export default function MarkdownRenderer({ markdown }: { markdown: string }) {
             <li
               key={idx}
               style={it.indent >= 2 ? { marginLeft: '1.25rem' } : undefined}
-              className="leading-relaxed marker:text-[#8E1EA2] dark:marker:text-[#98E8DE]"
+              className="leading-relaxed marker:text-[#38bdf8]"
             >
               {renderInline(it.content)}
             </li>
@@ -356,7 +355,7 @@ export default function MarkdownRenderer({ markdown }: { markdown: string }) {
       continue;
     }
 
-    // Paragraph (gather contiguous non-special lines)
+    // Paragraph
     const paraLines: string[] = [];
     while (
       i < lines.length &&
@@ -372,7 +371,7 @@ export default function MarkdownRenderer({ markdown }: { markdown: string }) {
     }
 
     blocks.push(
-      <p key={blockKey++} className="my-4 text-base leading-[1.75] text-[var(--ks-text-secondary)]">
+      <p key={blockKey++} className="my-4 text-base leading-[1.75] text-[#94a3b8]">
         {renderInline(paraLines.join(' '))}
       </p>
     );
@@ -380,4 +379,3 @@ export default function MarkdownRenderer({ markdown }: { markdown: string }) {
 
   return <div className="min-w-0">{blocks}</div>;
 }
-

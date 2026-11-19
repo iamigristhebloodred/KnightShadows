@@ -26,17 +26,21 @@ export default function CopyCode({
 
   return (
     <div
-      className={`flex w-full min-w-0 items-center justify-between gap-3 rounded-[8px] border border-[#542177] bg-[#140721] px-3.5 py-2.5 sm:px-4 sm:py-3 text-left font-mono text-xs sm:text-sm text-[#FBF9FE] shadow-sm ${className}`}
+      className={`flex w-full min-w-0 items-center justify-between gap-3 rounded-[8px] border border-[#1c2d3f] bg-[#04070c] px-3.5 py-2.5 sm:px-4 sm:py-3 text-left font-mono text-xs sm:text-sm text-white shadow-sm ${className}`}
     >
       <div className="relative flex min-w-0 flex-1 items-center gap-2.5 overflow-x-auto ks-no-scrollbar pr-2">
-        <span className="select-none shrink-0 font-bold text-[#98E8DE]">{prompt}</span>
-        <code className="whitespace-nowrap text-[#FBF9FE]">{command}</code>
+        <span className="select-none shrink-0 font-bold text-[#38bdf8]">{prompt}</span>
+        <code className="whitespace-nowrap text-white">{command}</code>
       </div>
       <button
         type="button"
         onClick={handleCopy}
         aria-label={copied ? 'Copied command' : 'Copy command'}
-        className="flex shrink-0 items-center gap-1.5 rounded-[5px] border border-[#8E1EA2] bg-[#281042] px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#FBF9FE] transition-colors hover:border-[#98E8DE] hover:bg-[#98E8DE] hover:text-[#140721]"
+        className={`flex shrink-0 items-center gap-1.5 rounded-[5px] border px-2.5 py-1.5 text-[11px] font-bold uppercase tracking-wider transition-all duration-150 cursor-pointer ${
+          copied
+            ? 'border-[#34d399] bg-[#34d399]/15 text-[#34d399]'
+            : 'border-[#1c2d3f] bg-[#132030] text-[#cbd5e1] hover:border-[#38bdf8] hover:bg-[#38bdf8] hover:text-[#030b14]'
+        }`}
       >
         {copied ? (
           <>
