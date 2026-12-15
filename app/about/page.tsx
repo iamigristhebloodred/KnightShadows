@@ -14,48 +14,51 @@ export const metadata: Metadata = {
 
 const PRINCIPLES = [
   {
-    code: '01',
-    title: 'Performance by Default',
+    label: 'Performance',
+    title: 'Performance by default',
     body: 'Compiled to native Rust binaries without runtime overhead, turning multi-minute build setup and document tasks into sub-second workflows.',
   },
   {
-    code: '02',
-    title: 'Deterministic & Reproducible',
+    label: 'Reproducibility',
+    title: 'Deterministic & reproducible',
     body: 'Whether locking C++ dependencies with PubGrub SAT proofs or isolating compiler ABIs cryptographically, outputs remain predictable across machines.',
   },
   {
-    code: '03',
-    title: 'Local-First & Zero Telemetry',
-    body: 'Developer tools should run reliably offline and never upload source code or personal documents to third-party servers.',
+    label: 'Privacy',
+    title: 'Local-first & zero telemetry',
+    body: 'Developer tools run reliably offline and never upload source code or personal documents to third-party servers.',
   },
 ];
 
 export default function AboutPage() {
   return (
-    <div className="min-h-screen bg-[#070c14] text-white">
+    <div className="min-h-screen bg-[#fafafa] text-[#09090b]">
       <Navbar />
-      <main className="pt-[104px] sm:pt-[116px] lg:pt-[128px]">
+      <main id="main-content" className="pt-16">
         {/* Hero */}
-        <section className="relative overflow-hidden bg-[#0e1824] pb-16 pt-12 lg:pb-24 lg:pt-16 border-b border-[#1c2d3f]">
-          <div className="pointer-events-none absolute inset-0 ks-grid-pattern opacity-40" />
-          <div className="ks-container relative z-10 max-w-4xl">
-            <div className="flex items-center gap-2 font-mono text-xs text-[#64748b]">
-              <Link href="/" className="hover:text-[#38bdf8]">Home</Link>
-              <span>/</span>
-              <span className="font-semibold text-white">Organization</span>
+        <section className="bg-[#fafafa] pb-16 pt-12 lg:pb-20 lg:pt-16 border-b border-[#e4e4e7]">
+          <div className="ks-container max-w-4xl">
+            <div className="flex items-center gap-2 font-mono text-xs text-[#71717a]">
+              <Link href="/" className="hover:text-[#09090b]">
+                Home
+              </Link>
+              <span aria-hidden="true">/</span>
+              <span className="font-medium text-[#09090b]">Organization</span>
             </div>
 
             <div className="mt-8 flex items-center gap-3">
-              <KnightLogo className="h-12 w-12 shrink-0 text-[#38bdf8]" />
-              <span className="ks-subtitle">KNIGHTSHADOWS · {ORG_INFO.location}</span>
+              <KnightLogo className="h-10 w-10 shrink-0" />
+              <span className="font-mono text-xs font-medium text-[#52525b]">
+                KNIGHTSHADOWS · {ORG_INFO.location}
+              </span>
             </div>
 
-            <h1 className="mt-5 font-heading text-4xl sm:text-6xl font-bold tracking-tight text-white">
-              High-performance developer tooling, built in the open.
+            <h1 className="mt-5 font-heading text-4xl sm:text-5xl lg:text-[52px] font-semibold tracking-[-0.03em] text-[#09090b]">
+              Developer tooling built in the open
             </h1>
 
-            <p className="mt-6 text-lg leading-relaxed text-[#93c5fd]">
-              KnightShadows is an open-source engineering organization building modern, fast, and reliable systems tools in Rust. Our work focuses on eliminating legacy friction in C++ dependency management and delivering private, terminal-native utilities.
+            <p className="mt-5 text-base sm:text-lg leading-relaxed text-[#3f3f46]">
+              KnightShadows is an open-source engineering organization building fast, deterministic systems tools in Rust. Our work eliminates legacy friction in C++ dependency management and delivers private, terminal-native utilities.
             </p>
 
             <div className="mt-8 flex flex-wrap gap-3">
@@ -63,7 +66,7 @@ export default function AboutPage() {
                 href={ORG_INFO.githubUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="ks-btn bg-[#38bdf8] text-[#030b14] font-bold text-xs uppercase tracking-wider hover:bg-[#7dd3fc] shadow-[0_0_18px_rgba(56,189,248,0.28)]"
+                className="ks-btn-primary"
               >
                 <GitHubIcon className="h-4 w-4" />
                 <span>github.com/KnightShadows</span>
@@ -74,22 +77,21 @@ export default function AboutPage() {
         </section>
 
         {/* Engineering Principles */}
-        <section className="py-16 lg:py-24 bg-[#070c14]">
+        <section className="py-16 lg:py-24 bg-white">
           <div className="ks-container">
-            <span className="ks-subtitle">How We Build</span>
-            <h2 className="mt-2 font-heading text-3xl sm:text-4xl font-bold text-white">
-              Core Engineering Principles
+            <h2 className="font-heading text-3xl sm:text-4xl font-semibold tracking-tight text-[#09090b]">
+              Core engineering principles
             </h2>
 
             <div className="mt-10 grid gap-6 md:grid-cols-3">
               {PRINCIPLES.map((item) => (
                 <div
-                  key={item.code}
-                  className="ks-card rounded-[14px] border border-[#1c2d3f] bg-[#0e1824] p-7 shadow-sm"
+                  key={item.label}
+                  className="rounded-[10px] border border-[#e4e4e7] bg-[#fafafa] p-7"
                 >
-                  <span className="font-mono text-xs font-bold text-[#38bdf8]">{item.code}</span>
-                  <h3 className="mt-3 font-heading text-xl font-bold text-white">{item.title}</h3>
-                  <p className="mt-2.5 text-sm leading-relaxed text-[#93c5fd]">{item.body}</p>
+                  <span className="font-mono text-xs font-medium text-[#2563eb]">{item.label}</span>
+                  <h3 className="mt-3 font-heading text-xl font-semibold text-[#09090b]">{item.title}</h3>
+                  <p className="mt-2.5 text-sm leading-relaxed text-[#52525b]">{item.body}</p>
                 </div>
               ))}
             </div>
@@ -97,11 +99,10 @@ export default function AboutPage() {
         </section>
 
         {/* Organization Members */}
-        <section id="contributors" className="bg-[#0e1824] py-16 lg:py-24 border-y border-[#1c2d3f]">
+        <section id="contributors" className="bg-[#f4f4f5] py-16 lg:py-24 border-y border-[#e4e4e7]">
           <div className="ks-container">
-            <span className="ks-subtitle">People Behind KnightShadows</span>
-            <h2 className="mt-2 font-heading text-3xl sm:text-4xl font-bold text-white">
-              Organization Members
+            <h2 className="font-heading text-3xl sm:text-4xl font-semibold tracking-tight text-[#09090b]">
+              Organization members
             </h2>
 
             <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
@@ -110,40 +111,39 @@ export default function AboutPage() {
                 return (
                   <div
                     key={member.name}
-                    className="ks-card group flex flex-col justify-between rounded-[14px] border border-[#1c2d3f] bg-[#070c14] p-6 shadow-sm hover:border-[#38bdf8]/60 hover:bg-[#132030]"
+                    className="flex flex-col justify-between rounded-[10px] border border-[#e4e4e7] bg-white p-6"
                   >
                     <div>
-                      <div className="flex h-12 w-12 items-center justify-center rounded-[10px] border border-[#1c2d3f] bg-[#04070c] font-mono text-sm font-bold text-[#38bdf8] shadow-inner">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-[7px] border border-[#e4e4e7] bg-[#fafafa] font-mono text-xs font-semibold text-[#09090b]">
                         {member.initials}
                       </div>
-                      <h3 className="mt-4 font-heading text-xl font-bold text-white group-hover:text-[#38bdf8] transition-colors">
+                      <h3 className="mt-4 font-heading text-lg font-semibold text-[#09090b]">
                         {member.name}
                       </h3>
                       <div className="mt-1.5">
                         <span
-                          className={`inline-block rounded-[4px] px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider ${
+                          className={`inline-block rounded-[4px] px-2 py-0.5 font-mono text-[10px] font-medium ${
                             isLeadership
-                              ? 'bg-[#38bdf8]/15 border border-[#38bdf8]/40 text-[#38bdf8]'
-                              : 'bg-[#132030] border border-[#1c2d3f] text-[#93c5fd]'
+                              ? 'bg-[#09090b] text-white'
+                              : 'bg-[#f4f4f5] border border-[#e4e4e7] text-[#3f3f46]'
                           }`}
                         >
                           {member.title}
                         </span>
                       </div>
                       {member.tenure && (
-                        <div className="mt-3 flex items-center gap-2 font-mono text-[11px] font-medium text-[#93c5fd]">
+                        <div className="mt-3 flex items-center gap-2 font-mono text-[11px] text-[#71717a] tabular-nums">
                           <span
                             className={`h-2 w-2 shrink-0 rounded-full ${
-                              member.active
-                                ? 'bg-[#34d399] shadow-[0_0_8px_#34d399]'
-                                : 'bg-[#475569]'
+                              member.active ? 'bg-[#16a34a]' : 'bg-[#a1a1aa]'
                             }`}
+                            aria-hidden="true"
                           />
                           <span>{member.tenure}</span>
                         </div>
                       )}
                     </div>
-                    <p className="mt-4 border-t border-[#1c2d3f] pt-3 text-xs leading-relaxed text-[#64748b]">
+                    <p className="mt-4 border-t border-[#e4e4e7] pt-3 text-xs leading-relaxed text-[#52525b]">
                       {member.focus}
                     </p>
                   </div>
@@ -154,47 +154,46 @@ export default function AboutPage() {
         </section>
 
         {/* Product Directory */}
-        <section className="bg-[#070c14] py-16 lg:py-24">
+        <section className="bg-white py-16 lg:py-24">
           <div className="ks-container">
-            <span className="ks-subtitle">Repositories</span>
-            <h2 className="mt-2 font-heading text-3xl sm:text-4xl font-bold text-white">
-              Open-Source Products
+            <h2 className="font-heading text-3xl sm:text-4xl font-semibold tracking-tight text-[#09090b]">
+              Open-source products
             </h2>
 
             <div className="mt-10 grid gap-6 md:grid-cols-3">
               {PRODUCTS.map((product) => (
                 <div
                   key={product.id}
-                  className="ks-card flex flex-col justify-between rounded-[14px] border border-[#1c2d3f] bg-[#0e1824] p-7 shadow-sm"
+                  className="flex flex-col justify-between rounded-[10px] border border-[#e4e4e7] bg-[#fafafa] p-7"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-xs font-bold uppercase text-[#64748b]">
+                      <span className="font-mono text-xs font-medium text-[#71717a]">
                         {product.category}
                       </span>
-                      <span className="rounded bg-[#38bdf8] px-2 py-0.5 font-mono text-[11px] font-bold text-[#030b14]">
+                      <span className="rounded bg-[#09090b] px-2 py-0.5 font-mono text-[11px] font-medium text-white tabular-nums">
                         {product.version}
                       </span>
                     </div>
-                    <h3 className="mt-3 font-heading text-2xl font-bold text-white">{product.name}</h3>
-                    <p className="mt-2 text-sm leading-relaxed text-[#93c5fd]">
-                      {product.description}
-                    </p>
+                    <h3 className="mt-3 font-heading text-2xl font-semibold text-[#09090b]" translate="no">
+                      {product.name}
+                    </h3>
+                    <p className="mt-2 text-sm leading-relaxed text-[#3f3f46]">{product.description}</p>
                   </div>
 
-                  <div className="mt-6 flex items-center justify-between border-t border-[#1c2d3f] pt-4">
+                  <div className="mt-6 flex items-center justify-between border-t border-[#e4e4e7] pt-4">
                     <Link
                       href={product.href}
-                      className="inline-flex items-center gap-1.5 text-sm font-bold text-[#38bdf8] hover:underline"
+                      className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#2563eb] hover:underline"
                     >
-                      <span>Product details</span>
+                      <span>Inspect {product.name}</span>
                       <ArrowRightIcon className="h-3.5 w-3.5" />
                     </Link>
                     <a
                       href={product.repoUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="font-mono text-xs font-semibold text-[#64748b] hover:text-white"
+                      className="font-mono text-xs font-medium text-[#52525b] hover:text-[#09090b]"
                     >
                       GitHub ↗
                     </a>

@@ -42,9 +42,9 @@ export default async function BeruDocSlugPage({
   }
 
   return (
-    <div className="min-h-screen bg-[var(--ks-bg)] text-[var(--ks-text)]">
+    <div className="min-h-screen bg-[#fafafa] text-[#09090b]">
       <Navbar />
-      <main>
+      <main id="main-content">
         <BeruDocsShell sections={sections} page={page}>
           <MarkdownRenderer markdown={page.markdown} />
         </BeruDocsShell>
@@ -53,4 +53,3 @@ export default async function BeruDocSlugPage({
     </div>
   );
 }
-

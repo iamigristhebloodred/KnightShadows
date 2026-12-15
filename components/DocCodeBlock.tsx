@@ -23,19 +23,19 @@ export default function DocCodeBlock({
   };
 
   return (
-    <div className="my-5 overflow-hidden rounded-[10px] border border-[#1c2d3f] bg-[#04070c] text-white shadow-sm">
-      <div className="flex items-center justify-between border-b border-[#1c2d3f] bg-[#0c1320] px-4 py-2">
-        <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#38bdf8]">
+    <div className="my-5 overflow-hidden rounded-[8px] border border-[#27272a] bg-[#111113] text-[#f4f4f5]">
+      <div className="flex items-center justify-between border-b border-[#27272a] bg-[#18181b] px-4 py-2">
+        <span className="font-mono text-[11px] font-medium uppercase tracking-wider text-[#a1a1aa]" translate="no">
           {lang || 'text'}
         </span>
         <button
           type="button"
           onClick={handleCopy}
-          aria-label={copied ? 'Copied code' : 'Copy code'}
-          className={`inline-flex items-center gap-1.5 rounded-[4px] border px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wider transition-all duration-150 cursor-pointer ${
+          aria-label={copied ? 'Copied code block' : 'Copy code block'}
+          className={`inline-flex min-h-[28px] items-center gap-1.5 rounded-[5px] border px-2.5 py-1 font-mono text-[11px] font-medium transition-colors duration-150 cursor-pointer ${
             copied
-              ? 'border-[#34d399] bg-[#34d399]/15 text-[#34d399]'
-              : 'border-[#1c2d3f] bg-[#132030] text-[#cbd5e1] hover:border-[#38bdf8] hover:bg-[#38bdf8] hover:text-[#030b14]'
+              ? 'border-[#22c55e]/50 bg-[#22c55e]/15 text-[#4ade80]'
+              : 'border-[#27272a] bg-[#111113] text-[#d4d4d8] hover:border-[#52525b] hover:text-white'
           }`}
         >
           {copied ? (
@@ -51,9 +51,12 @@ export default function DocCodeBlock({
           )}
         </button>
       </div>
-      <pre className="overflow-x-auto ks-no-scrollbar p-4 font-mono text-xs sm:text-[13px] leading-relaxed text-[#cbd5e1]">
-        <code>{code}</code>
+      <pre className="overflow-x-auto ks-no-scrollbar p-4 font-mono text-xs sm:text-[13px] leading-relaxed text-[#e4e4e7]">
+        <code translate="no">{code}</code>
       </pre>
+      <span className="sr-only" aria-live="polite">
+        {copied ? 'Code copied to clipboard' : ''}
+      </span>
     </div>
   );
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import type { DocHeading, DocPageData, DocSection } from '@/lib/beru-docs';
 import { ArrowRightIcon, BeruIcon, CloseIcon, ExternalLinkIcon, MenuIcon } from './Icons';
@@ -16,6 +16,33 @@ export default function BeruDocsShell({
 }) {
   const [filter, setFilter] = useState('');
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [activeHeadingId, setActiveHeadingId] = useState<string>(page.headings[0]?.id ?? '');
+
+  useEffect(() => {
+    if (page.headings.length === 0) return;
+
+    const elements = page.headings
+      .map((h) => document.getElementById(h.id))
+      .filter((el): el is HTMLElement => el !== null);
+
+    if (elements.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.filter((entry) => entry.isIntersecting);
+        if (visible.length > 0) {
+          setActiveHeadingId(visible[0].target.id);
+        }
+      },
+      {
+        rootMargin: '-96px 0px -65% 0px',
+        threshold: 0,
+      }
+    );
+
+    elements.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, [page.headings]);
 
   const filteredSections = useMemo(() => {
     const q = filter.trim().toLowerCase();
@@ -46,16 +73,16 @@ export default function BeruDocsShell({
 
   const renderSidebarContent = () => (
     <div className="space-y-6">
-      <div className="flex items-center justify-between border-b border-[#1c2d3f] pb-4">
+      <div className="flex items-center justify-between border-b border-[#e4e4e7] pb-4">
         <Link href="/products/beru" className="flex items-center gap-2.5 group">
-          <span className="flex h-8 w-8 items-center justify-center rounded-[6px] bg-[#132030] border border-[#1c2d3f] text-[#38bdf8]">
+          <span className="flex h-8 w-8 items-center justify-center rounded-[6px] bg-[#fafafa] border border-[#e4e4e7] text-[#09090b]">
             <BeruIcon className="h-4 w-4" />
           </span>
           <div>
-            <div className="font-heading text-sm font-bold text-white group-hover:text-[#38bdf8] transition-colors">
+            <div className="font-heading text-sm font-semibold text-[#09090b] group-hover:text-[#2563eb] transition-colors">
               The Beru Book
             </div>
-            <div className="font-mono text-[10px] font-semibold text-[#64748b]">
+            <div className="font-mono text-[10px] font-medium text-[#71717a] tabular-nums">
               v0.6.2 Documentation
             </div>
           </div>
@@ -63,22 +90,25 @@ export default function BeruDocsShell({
       </div>
 
       <div>
+        <label htmlFor="beru-docs-filter" className="sr-only">
+          Filter Beru documentation
+        </label>
         <input
+          id="beru-docs-filter"
           type="search"
+          spellCheck={false}
+          autoComplete="off"
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
-          placeholder="Search chapters or CLI..."
-          aria-label="Filter Beru documentation"
-          className="w-full rounded-[6px] border border-[#1c2d3f] bg-[#04070c] px-3 py-2 font-mono text-xs text-white placeholder:text-[#64748b] focus:border-[#38bdf8] focus:outline-none"
+          placeholder="Search chapters or CLI…"
+          className="w-full rounded-[6px] border border-[#d4d4d8] bg-[#fafafa] px-3 py-2 font-mono text-xs text-[#09090b] placeholder:text-[#71717a] focus:border-[#2563eb]"
         />
       </div>
 
       <nav aria-label="Beru documentation sections" className="space-y-6">
         {filteredSections.map((sec) => (
           <div key={sec.title}>
-            <div className="mb-2 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[#64748b]">
-              {sec.title}
-            </div>
+            <div className="mb-2 font-mono text-[11px] font-medium text-[#71717a]">{sec.title}</div>
             <ul className="space-y-1">
               {sec.items.map((item) => {
                 const isActive = page.slug === item.slug;
@@ -86,29 +116,31 @@ export default function BeruDocsShell({
                   <li key={item.href}>
                     <Link
                       href={item.href}
+                      aria-current={isActive ? 'page' : undefined}
                       onClick={() => setMobileNavOpen(false)}
-                      className={`block rounded-[6px] px-2.5 py-1.5 text-xs font-semibold transition-colors ${
+                      className={`block rounded-[6px] px-2.5 py-1.5 text-xs font-medium transition-colors ${
                         isActive
-                          ? 'bg-[#38bdf8] text-[#030b14] font-bold shadow-sm'
-                          : 'text-[#93c5fd] hover:bg-[#132030] hover:text-white'
+                          ? 'bg-[#09090b] text-white font-semibold'
+                          : 'text-[#3f3f46] hover:bg-[#f4f4f5] hover:text-[#09090b]'
                       }`}
                     >
                       {item.title}
                     </Link>
 
                     {item.children && item.children.length > 0 && (
-                      <ul className="mt-1 ml-2.5 space-y-0.5 border-l border-[#1c2d3f] pl-2.5">
+                      <ul className="mt-1 ml-2.5 space-y-0.5 border-l border-[#e4e4e7] pl-2.5">
                         {item.children.map((child) => {
                           const childActive = page.slug === child.slug;
                           return (
                             <li key={child.href}>
                               <Link
                                 href={child.href}
+                                aria-current={childActive ? 'page' : undefined}
                                 onClick={() => setMobileNavOpen(false)}
                                 className={`block rounded-[4px] px-2 py-1 font-mono text-[11px] transition-colors ${
                                   childActive
-                                    ? 'bg-[#38bdf8] font-bold text-[#030b14]'
-                                    : 'text-[#64748b] hover:bg-[#132030] hover:text-white'
+                                    ? 'bg-[#09090b] font-semibold text-white'
+                                    : 'text-[#52525b] hover:bg-[#f4f4f5] hover:text-[#09090b]'
                                 }`}
                               >
                                 {child.title}
@@ -129,21 +161,21 @@ export default function BeruDocsShell({
   );
 
   return (
-    <div className="ks-container pt-[104px] sm:pt-[116px] lg:pt-[128px] pb-20">
+    <div className="ks-container pt-[96px] pb-20">
       {/* Mobile Docs Bar */}
-      <div className="mb-6 flex items-center justify-between rounded-[10px] border border-[#1c2d3f] bg-[#0e1824] px-4 py-3 lg:hidden">
+      <div className="mb-6 flex items-center justify-between rounded-[9px] border border-[#e4e4e7] bg-white px-4 py-3 lg:hidden">
         <div className="min-w-0">
-          <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#38bdf8]">
-            {page.section}
-          </div>
-          <div className="truncate font-heading text-sm font-bold text-white">
+          <div className="font-mono text-[10px] font-medium text-[#2563eb]">{page.section}</div>
+          <div className="truncate font-heading text-sm font-semibold text-[#09090b]">
             {page.title}
           </div>
         </div>
         <button
           type="button"
+          aria-expanded={mobileNavOpen}
+          aria-controls="mobile-docs-chapters"
           onClick={() => setMobileNavOpen(!mobileNavOpen)}
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-[6px] border border-[#1c2d3f] bg-[#132030] px-3 py-1.5 font-mono text-xs font-semibold text-white"
+          className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-[6px] border border-[#d4d4d8] bg-[#fafafa] px-3 py-1.5 font-mono text-xs font-medium text-[#09090b] cursor-pointer"
         >
           {mobileNavOpen ? <CloseIcon className="h-4 w-4" /> : <MenuIcon className="h-4 w-4" />}
           <span>Chapters</span>
@@ -151,7 +183,10 @@ export default function BeruDocsShell({
       </div>
 
       {mobileNavOpen && (
-        <div className="mb-8 rounded-[14px] border border-[#1c2d3f] bg-[#0e1824] p-5 shadow-xl lg:hidden">
+        <div
+          id="mobile-docs-chapters"
+          className="mb-8 rounded-[10px] border border-[#e4e4e7] bg-white p-5 shadow-lg lg:hidden"
+        >
           {renderSidebarContent()}
         </div>
       )}
@@ -159,27 +194,31 @@ export default function BeruDocsShell({
       <div className="grid gap-10 lg:grid-cols-12">
         {/* Left Sticky Sidebar */}
         <aside className="hidden lg:block lg:col-span-3">
-          <div className="sticky top-[132px] max-h-[calc(100vh-152px)] overflow-y-auto ks-no-scrollbar rounded-[14px] border border-[#1c2d3f] bg-[#0e1824] p-5">
+          <div className="sticky top-[88px] max-h-[calc(100vh-112px)] overflow-y-auto ks-no-scrollbar rounded-[10px] border border-[#e4e4e7] bg-white p-5">
             {renderSidebarContent()}
           </div>
         </aside>
 
         {/* Center Documentation Content */}
         <article className="min-w-0 lg:col-span-9 xl:col-span-7">
-          <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-[#1c2d3f] pb-4">
-            <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-[#64748b]">
-              <Link href="/" className="hover:text-[#38bdf8]">Home</Link>
-              <span>/</span>
-              <Link href="/docs/beru" className="hover:text-[#38bdf8]">Beru Docs</Link>
-              <span>/</span>
-              <span className="font-semibold text-white">{page.section}</span>
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-[#e4e4e7] pb-4">
+            <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-[#71717a]">
+              <Link href="/" className="hover:text-[#09090b]">
+                Home
+              </Link>
+              <span aria-hidden="true">/</span>
+              <Link href="/docs/beru" className="hover:text-[#09090b]">
+                Beru Docs
+              </Link>
+              <span aria-hidden="true">/</span>
+              <span className="font-medium text-[#09090b]">{page.section}</span>
             </div>
 
             <a
               href={page.githubUrl}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-[#38bdf8] hover:underline"
+              className="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-[#2563eb] hover:underline"
             >
               <span>Source on GitHub</span>
               <ExternalLinkIcon className="h-3.5 w-3.5" />
@@ -189,16 +228,14 @@ export default function BeruDocsShell({
           {children}
 
           {/* Prev / Next Chapter Cards */}
-          <div className="mt-14 grid gap-4 border-t border-[#1c2d3f] pt-8 sm:grid-cols-2">
+          <div className="mt-14 grid gap-4 border-t border-[#e4e4e7] pt-8 sm:grid-cols-2">
             {page.prev ? (
               <Link
                 href={page.prev.href}
-                className="group rounded-[12px] border border-[#1c2d3f] bg-[#0e1824] p-4 transition-colors hover:border-[#38bdf8]"
+                className="group rounded-[9px] border border-[#e4e4e7] bg-white p-4 transition-colors hover:border-[#09090b]"
               >
-                <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#64748b]">
-                  ← Previous
-                </span>
-                <div className="mt-1 font-heading text-sm font-bold text-white group-hover:text-[#38bdf8] transition-colors">
+                <span className="font-mono text-[10px] font-medium text-[#71717a]">← Previous</span>
+                <div className="mt-1 font-heading text-sm font-semibold text-[#09090b] group-hover:text-[#2563eb] transition-colors">
                   {page.prev.title}
                 </div>
               </Link>
@@ -209,12 +246,10 @@ export default function BeruDocsShell({
             {page.next && (
               <Link
                 href={page.next.href}
-                className="group rounded-[12px] border border-[#1c2d3f] bg-[#0e1824] p-4 text-right transition-colors hover:border-[#38bdf8]"
+                className="group rounded-[9px] border border-[#e4e4e7] bg-white p-4 text-right transition-colors hover:border-[#09090b]"
               >
-                <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#64748b]">
-                  Next →
-                </span>
-                <div className="mt-1 inline-flex items-center gap-1.5 font-heading text-sm font-bold text-white group-hover:text-[#38bdf8] transition-colors">
+                <span className="font-mono text-[10px] font-medium text-[#71717a]">Next →</span>
+                <div className="mt-1 inline-flex items-center gap-1.5 font-heading text-sm font-semibold text-[#09090b] group-hover:text-[#2563eb] transition-colors">
                   <span>{page.next.title}</span>
                   <ArrowRightIcon className="h-3.5 w-3.5" />
                 </div>
@@ -226,21 +261,28 @@ export default function BeruDocsShell({
         {/* Right Sticky "On This Page" TOC */}
         <aside className="hidden xl:block xl:col-span-2">
           {page.headings.length > 0 && (
-            <div className="sticky top-[132px] max-h-[calc(100vh-152px)] overflow-y-auto ks-no-scrollbar pl-2">
-              <div className="mb-3 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[#64748b]">
+            <div className="sticky top-[88px] max-h-[calc(100vh-112px)] overflow-y-auto ks-no-scrollbar pl-2">
+              <div className="mb-3 font-mono text-[11px] font-medium text-[#71717a]">
                 On This Page
               </div>
-              <ul className="space-y-2 border-l border-[#1c2d3f] pl-3">
-                {page.headings.map((h: DocHeading) => (
-                  <li key={h.id} className={h.level === 3 ? 'pl-2.5' : ''}>
-                    <a
-                      href={`#${h.id}`}
-                      className="block text-xs leading-snug text-[#64748b] transition-colors hover:text-[#38bdf8]"
-                    >
-                      {h.text}
-                    </a>
-                  </li>
-                ))}
+              <ul className="space-y-2 border-l border-[#e4e4e7] pl-3">
+                {page.headings.map((h: DocHeading) => {
+                  const isCurrent = activeHeadingId === h.id;
+                  return (
+                    <li key={h.id} className={h.level === 3 ? 'pl-2.5' : ''}>
+                      <a
+                        href={`#${h.id}`}
+                        className={`block text-xs leading-snug transition-colors ${
+                          isCurrent
+                            ? 'font-semibold text-[#2563eb]'
+                            : 'text-[#52525b] hover:text-[#09090b]'
+                        }`}
+                      >
+                        {h.text}
+                      </a>
+                    </li>
+                  );
+                })}
               </ul>
             </div>
           )}

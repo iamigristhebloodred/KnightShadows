@@ -9,9 +9,9 @@ import Footer from '@/components/Footer';
 
 export default function Home() {
   return (
-    <div className="min-h-screen bg-[var(--ks-bg)] text-[var(--ks-text)]">
+    <div className="min-h-screen bg-[#fafafa] text-[#09090b]">
       <Navbar />
-      <main>
+      <main id="main-content">
         <Hero />
         <ProductShowcase />
         <ArchitectureSlider />

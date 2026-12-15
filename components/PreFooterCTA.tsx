@@ -4,40 +4,34 @@ import { ORG_INFO } from '@/lib/data';
 
 export default function PreFooterCTA() {
   return (
-    <section className="bg-[#070c14] pb-16">
-      <div className="ks-container">
-        <div className="relative overflow-hidden rounded-[18px] border border-[#1c2d3f] bg-[#0e1824] text-white shadow-2xl">
-          <div className="pointer-events-none absolute inset-0 astral-hatch-subtle opacity-35" />
-          <div className="pointer-events-none absolute -top-24 left-1/2 h-64 w-[540px] -translate-x-1/2 rounded-full bg-[#38bdf8]/[0.05] blur-3xl" />
+    <section className="bg-[#111113] py-16 sm:py-20 text-[#f4f4f5] border-t border-[#27272a]">
+      <div className="ks-container flex flex-col justify-between gap-8 lg:flex-row lg:items-center">
+        <div className="max-w-2xl space-y-3">
+          <h2 className="font-heading text-3xl sm:text-4xl font-semibold tracking-[-0.03em] text-white">
+            Build C++ and optimize PDFs locally
+          </h2>
+          <p className="text-base leading-relaxed text-[#a1a1aa]">
+            Start resolving C++ dependencies with Beru, browse 223+ declarative recipes in beru_index, or compress PDFs offline with tuipdf.
+          </p>
+        </div>
 
-          <div className="relative z-10 px-6 py-16 sm:py-20 text-center">
-            <span className="ks-subtitle">Open Source · Pure Rust</span>
-            <h2 className="mx-auto mt-3 max-w-3xl font-heading text-3xl sm:text-5xl font-bold tracking-tight text-white">
-              Supercharge your systems workflow
-            </h2>
-            <p className="mx-auto mt-4 max-w-xl text-base text-[#93c5fd]">
-              Start building C++ cleanly with Beru, explore 223+ community recipes, or optimize PDFs offline with tuipdf.
-            </p>
-
-            <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row sm:gap-4">
-              <Link
-                href="/products/beru"
-                className="ks-btn bg-[#38bdf8] text-[#030b14] font-bold text-xs uppercase tracking-wider hover:bg-[#7dd3fc] shadow-[0_0_18px_rgba(56,189,248,0.3)]"
-              >
-                <span>Get Started with Beru</span>
-                <ArrowRightIcon className="h-4 w-4" />
-              </Link>
-              <a
-                href={ORG_INFO.githubUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="ks-btn border border-[#1c2d3f] bg-[#0c1320] text-[#93c5fd] font-bold text-xs uppercase tracking-wider hover:bg-[#101b2a] hover:text-white hover:border-[#38bdf8]/50"
-              >
-                <GitHubIcon className="h-4 w-4" />
-                <span>Explore GitHub Org</span>
-              </a>
-            </div>
-          </div>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center shrink-0">
+          <Link
+            href="/products/beru"
+            className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-[7px] bg-white px-5 py-2 text-sm font-medium text-[#09090b] transition-colors hover:bg-[#e4e4e7]"
+          >
+            <span>Explore Beru</span>
+            <ArrowRightIcon className="h-4 w-4" />
+          </Link>
+          <a
+            href={ORG_INFO.githubUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-[7px] border border-[#27272a] bg-[#18181b] px-5 py-2 text-sm font-medium text-[#e4e4e7] transition-colors hover:border-[#3f3f46] hover:text-white"
+          >
+            <GitHubIcon className="h-4 w-4" />
+            <span>View on GitHub</span>
+          </a>
         </div>
       </div>
     </section>

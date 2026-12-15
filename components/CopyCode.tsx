@@ -26,20 +26,24 @@ export default function CopyCode({
 
   return (
     <div
-      className={`flex w-full min-w-0 items-center justify-between gap-3 rounded-[8px] border border-[#1c2d3f] bg-[#04070c] px-3.5 py-2.5 sm:px-4 sm:py-3 text-left font-mono text-xs sm:text-sm text-white shadow-sm ${className}`}
+      className={`flex w-full min-w-0 items-center justify-between gap-3 rounded-[7px] border border-[#27272a] bg-[#111113] px-3.5 py-2.5 sm:px-4 text-left font-mono text-xs sm:text-[13px] text-[#f4f4f5] ${className}`}
     >
       <div className="relative flex min-w-0 flex-1 items-center gap-2.5 overflow-x-auto ks-no-scrollbar pr-2">
-        <span className="select-none shrink-0 font-bold text-[#38bdf8]">{prompt}</span>
-        <code className="whitespace-nowrap text-white">{command}</code>
+        <span className="select-none shrink-0 font-semibold text-[#60a5fa]" aria-hidden="true">
+          {prompt}
+        </span>
+        <code className="whitespace-nowrap text-[#f4f4f5]" translate="no">
+          {command}
+        </code>
       </div>
       <button
         type="button"
         onClick={handleCopy}
-        aria-label={copied ? 'Copied command' : 'Copy command'}
-        className={`flex shrink-0 items-center gap-1.5 rounded-[5px] border px-2.5 py-1.5 text-[11px] font-bold uppercase tracking-wider transition-all duration-150 cursor-pointer ${
+        aria-label={copied ? 'Copied command to clipboard' : `Copy command: ${command}`}
+        className={`flex min-h-[30px] shrink-0 items-center gap-1.5 rounded-[5px] border px-2.5 py-1 text-[11px] font-medium transition-colors duration-150 cursor-pointer ${
           copied
-            ? 'border-[#34d399] bg-[#34d399]/15 text-[#34d399]'
-            : 'border-[#1c2d3f] bg-[#132030] text-[#cbd5e1] hover:border-[#38bdf8] hover:bg-[#38bdf8] hover:text-[#030b14]'
+            ? 'border-[#22c55e]/50 bg-[#22c55e]/15 text-[#4ade80]'
+            : 'border-[#27272a] bg-[#18181b] text-[#d4d4d8] hover:border-[#52525b] hover:text-white'
         }`}
       >
         {copied ? (
@@ -54,6 +58,9 @@ export default function CopyCode({
           </>
         )}
       </button>
+      <span className="sr-only" aria-live="polite">
+        {copied ? 'Command copied to clipboard' : ''}
+      </span>
     </div>
   );
 }

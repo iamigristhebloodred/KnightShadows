@@ -48,9 +48,9 @@ export default function BeruDocsHomePage() {
   }
 
   return (
-    <div className="min-h-screen bg-[var(--ks-bg)] text-[var(--ks-text)]">
+    <div className="min-h-screen bg-[#fafafa] text-[#09090b]">
       <Navbar />
-      <main>
+      <main id="main-content">
         <BeruDocsShell sections={sections} page={page}>
           {/* Quick-Start Cards */}
           <div className="mb-10 grid gap-4 sm:grid-cols-2">
@@ -58,17 +58,15 @@ export default function BeruDocsHomePage() {
               <Link
                 key={card.href}
                 href={card.href}
-                className="group rounded-[10px] border border-[var(--ks-border)] bg-[var(--ks-mist)] p-5 transition-all hover:border-[#8E1EA2] dark:hover:border-[#98E8DE]"
+                className="group rounded-[10px] border border-[#e4e4e7] bg-white p-5 transition-colors hover:border-[#09090b]"
               >
-                <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#8E1EA2] dark:text-[#98E8DE]">
+                <span className="font-mono text-[11px] font-medium text-[#2563eb]">
                   {card.eyebrow}
                 </span>
-                <div className="mt-1.5 font-heading text-lg font-bold text-[var(--ks-text)] group-hover:text-[#542177] dark:group-hover:text-[#98E8DE]">
+                <div className="mt-1.5 font-heading text-lg font-semibold text-[#09090b] group-hover:text-[#2563eb] transition-colors">
                   {card.title} →
                 </div>
-                <p className="mt-1.5 text-xs leading-relaxed text-[var(--ks-text-secondary)]">
-                  {card.desc}
-                </p>
+                <p className="mt-1.5 text-xs leading-relaxed text-[#52525b]">{card.desc}</p>
               </Link>
             ))}
           </div>
@@ -80,4 +78,3 @@ export default function BeruDocsHomePage() {
     </div>
   );
 }
-

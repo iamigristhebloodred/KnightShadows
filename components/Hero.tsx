@@ -1,373 +1,334 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import gsap from 'gsap';
 import CopyCode from './CopyCode';
-import { GitHubIcon } from './Icons';
+import { ArrowRightIcon, GitHubIcon } from './Icons';
 
 type ToolId = 'beru' | 'tuipdf' | 'beru_index';
+type WorkbenchTab = 'output' | 'config' | 'install';
 
-interface BenchmarkItem {
+interface ToolSpecimen {
+  id: ToolId;
   name: string;
-  time: string;
-  barWidth: string;
-  isBeru?: boolean;
-  note?: string;
+  version: string;
+  license: string;
+  role: string;
+  href: string;
+  ctaLabel: string;
+  githubHref: string;
+  installCmd: string;
+  platformNote: string;
+  commandLabel: string;
+  terminalOutput: string;
+  configTitle: string;
+  configSnippet: string;
 }
 
-const TOOL_DATA: Record<
-  ToolId,
-  {
-    name: string;
-    badgeLetter: string;
-    version: string;
-    label: string;
-    headline: string;
-    subtitle: string;
-    learnMoreHref: string;
-    docsHref: string;
-    githubHref: string;
-    installCmd: string;
-    benchTitle: string;
-    benchmarks: BenchmarkItem[];
-    manifestSnippet: string;
-  }
-> = {
+const TOOL_SPECIMENS: Record<ToolId, ToolSpecimen> = {
   beru: {
+    id: 'beru',
     name: 'Beru',
-    badgeLetter: 'B',
     version: 'v0.6.2',
-    label: 'BERU',
-    headline: 'C++ builds at lightspeed',
-    subtitle: 'An extremely fast declarative C++ package manager and build orchestrator, written in Rust.',
-    learnMoreHref: '/products/beru',
-    docsHref: '/docs/beru',
-    githubHref: 'https://github.com/KnightShadows/Beru',
-    installCmd: 'curl -fsSL https://raw.githubusercontent.com/KnightShadows/Beru/main/install.sh | sh',
-    benchTitle: 'Resolving 120 transitive C++ dependencies (cold cache)',
-    benchmarks: [
-      { name: 'Beru (Rust + PubGrub)', time: '0.42s', barWidth: '100%', isBeru: true, note: 'Fastest' },
-      { name: 'vcpkg', time: '9.80s', barWidth: '14%', note: '23x slower' },
-      { name: 'Conan 2.0', time: '14.20s', barWidth: '9%', note: '33x slower' },
-      { name: 'CMake FetchContent', time: '28.60s', barWidth: '4%', note: '68x slower' },
-    ],
-    manifestSnippet: `[package]
+    license: 'MIT OR Apache-2.0',
+    role: 'Declarative C++ package manager & build orchestrator',
+    href: '/products/beru',
+    ctaLabel: 'Explore Beru',
+    githubHref: 'https://github.com/KnightShadows/beru',
+    installCmd: 'curl -sSL https://raw.githubusercontent.com/KnightShadows/Beru/main/install.sh | bash',
+    platformNote: 'Prebuilt static binaries for Linux (musl/glibc), macOS (arm64/x64), and Windows.',
+    commandLabel: '$ beru build --release',
+    terminalOutput: `Resolving graph from ~/.beru/index (223 recipes)
+  ├─ fmt       11.0.2   sha256:9a4f2c  [abi cached]
+  ├─ spdlog    1.14.1   sha256:3c8e1b  [abi cached]
+  └─ nlohmann  3.11.3   sha256:7d12a0  [abi cached]
+
+Verified Beru.lock (PubGrub SAT)
+Synthesized build/beru-toolchain.cmake
+Built target hyperion-engine in 1.18s`,
+    configTitle: 'Beru.toml',
+    configSnippet: `[package]
 name = "hyperion-engine"
 version = "0.4.0"
-edition = "2023"
+cxx_standard = "c++20"
 
 [dependencies]
 fmt = "11.0.2"
 spdlog = "1.14.1"
 nlohmann-json = "3.11.3"
-eigen = "3.4.0"`,
+eigen = "3.4.0"
+
+[profile.release]
+opt-level = 3
+lto = true`,
   },
   tuipdf: {
+    id: 'tuipdf',
     name: 'tuipdf',
-    badgeLetter: 'T',
     version: 'v0.1.1',
-    label: 'TUIPDF',
-    headline: 'PDFs at terminal speed',
-    subtitle: 'Terminal-native, 100% offline pure-Rust document optimizer, compressor, and inspection tool.',
-    learnMoreHref: '/products/tuipdf',
-    docsHref: 'https://github.com/KnightShadows/tuipdf#readme',
+    license: 'MPL-2.0',
+    role: 'Offline pure-Rust PDF compressor & terminal toolkit',
+    href: '/products/tuipdf',
+    ctaLabel: 'Explore tuipdf',
     githubHref: 'https://github.com/KnightShadows/tuipdf',
     installCmd: 'cargo install tuipdf',
-    benchTitle: 'Compressing 84MB engineering schematic PDF with image streams',
-    benchmarks: [
-      { name: 'tuipdf (Rust rayon/flate2)', time: '1.14s', barWidth: '100%', isBeru: true, note: 'Fastest' },
-      { name: 'Ghostscript -dPDFSETTINGS=/ebook', time: '8.40s', barWidth: '16%', note: '7.3x slower' },
-      { name: 'qpdf --linearize', time: '11.80s', barWidth: '11%', note: '10.3x slower' },
-    ],
-    manifestSnippet: `$ tuipdf compress --preset high --workers 8 --output release.pdf raw-schematic.pdf
-[INFO] Classifying 412 image streams...
-[INFO] Rayon parallel re-encoding (DCTDecode 300 DPI)...
-[SUCCESS] 84.2 MB -> 18.6 MB (77.9% reduction in 1.14s)`,
+    platformNote: 'Pure Rust with zero C library dependencies. Runs offline on Linux, macOS, and Windows.',
+    commandLabel: '$ tuipdf compress --preset medium report.pdf',
+    terminalOutput: `Parsing PDF cross-reference tables (lopdf)
+  ├─ Raster streams   48 classified (RGB / CMYK / ICC)
+  ├─ Vector & fonts   preserved untouched
+  └─ Indexed masks    skipped for exact fidelity
+
+Re-encoding via rayon across 8 threads (75% quality)
+Wrote report.compressed.pdf — zero uploads`,
+    configTitle: 'Quality tiers',
+    configSnippet: `# Built-in tuipdf compression presets
+[tier.low]
+jpeg_quality = 85     # Archival fidelity & stream cleanup
+
+[tier.medium]
+jpeg_quality = 75     # Balanced everyday document size
+
+[tier.high]
+jpeg_quality = 50     # Maximum reduction + metadata strip`,
   },
   beru_index: {
+    id: 'beru_index',
     name: 'beru_index',
-    badgeLetter: 'I',
     version: '223 Recipes',
-    label: 'BERU_INDEX',
-    headline: 'Curated C++ registry',
-    subtitle: '223+ declarative community recipes with cryptographically isolated ABI hashes across OS & compilers.',
-    learnMoreHref: '/products/beru-index',
-    docsHref: '/products/beru-index',
+    license: 'Apache-2.0',
+    role: 'Decentralized Git-backed C++ recipe registry',
+    href: '/products/beru-index',
+    ctaLabel: 'Browse 223 recipes',
     githubHref: 'https://github.com/KnightShadows/beru_index',
-    installCmd: 'beru search fmt',
-    benchTitle: 'Global package index latency & hermetic ABI resolution',
-    benchmarks: [
-      { name: 'beru_index (Shallow Git tree)', time: '0.08s', barWidth: '100%', isBeru: true, note: 'Instant' },
-      { name: 'Conan Center API query', time: '1.45s', barWidth: '12%', note: '18x slower' },
-      { name: 'vcpkg registry clone (full git)', time: '6.20s', barWidth: '3%', note: '77x slower' },
-    ],
-    manifestSnippet: `# recipes/fmt/11.0.2/recipe.toml
-[recipe]
+    installCmd: 'beru index update && beru search fmt',
+    platformNote: 'Shallow-cloned to ~/.beru/index for air-gapped --offline resolution.',
+    commandLabel: '$ beru search graphics',
+    terminalOutput: `Reading local index ~/.beru/index (shallow git)
+Matched 14 C/C++ package recipes:
+  raylib   5.5     Simple game programming library
+  sdl2     2.30.8  Cross-platform hardware abstraction
+  imgui    1.91.5  Bloat-free immediate-mode GUI
+  glfw     3.4     OpenGL & Vulkan windowing context`,
+    configTitle: 'fmt/11.0.2/recipe.toml',
+    configSnippet: `[package]
 name = "fmt"
 version = "11.0.2"
-source = "https://github.com/fmtlib/fmt/archive/11.0.2.tar.gz"
-sha256 = "c2196025e1fc4a...979da2b8b"
+license = "MIT"
+
+[source]
+git = "https://github.com/fmtlib/fmt.git"
+tag = "11.0.2"
 
 [build]
-type = "cmake"
+system = "cmake"
 flags = ["-DFMT_TEST=OFF", "-DFMT_DOC=OFF"]`,
   },
 };
 
 export default function Hero() {
   const [activeTool, setActiveTool] = useState<ToolId>('beru');
-  const [activeTab, setActiveTab] = useState<'benchmark' | 'install' | 'manifest'>('benchmark');
+  const [activeTab, setActiveTab] = useState<WorkbenchTab>('output');
+  const heroRef = useRef<HTMLElement>(null);
 
-  const current = TOOL_DATA[activeTool];
+  useEffect(() => {
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion || !heroRef.current) return;
+
+    const ctx = gsap.context(() => {
+      gsap.from('[data-hero-animate]', {
+        y: 12,
+        opacity: 0,
+        duration: 0.5,
+        stagger: 0.05,
+        ease: 'power2.out',
+        clearProps: 'transform,opacity',
+      });
+    }, heroRef);
+
+    return () => ctx.revert();
+  }, []);
+
+  const current = TOOL_SPECIMENS[activeTool];
 
   return (
-    <section className="relative overflow-hidden bg-[#070c14] pt-[104px] sm:pt-[116px] lg:pt-[128px] pb-16 lg:pb-24 text-white">
-      {/* Background Architectural Grid & Subtle Sky Blue Atmospheric Glow */}
-      <div className="pointer-events-none absolute inset-0 ks-grid-pattern opacity-60" />
-      <div className="pointer-events-none absolute -top-40 left-1/2 h-[500px] w-[900px] -translate-x-1/2 rounded-full bg-[#38bdf8]/[0.05] blur-[140px]" />
-      <div className="pointer-events-none absolute top-1/3 left-1/2 h-[340px] w-[600px] -translate-x-1/2 rounded-full bg-[#34d399]/[0.03] blur-[120px]" />
-
-      <div className="ks-container relative z-10">
-        {/* Top Product Selector Navigation Tabs (Nordic Horizon Style) */}
-        <div className="mb-6 sm:mb-8 flex flex-wrap items-center justify-center gap-2">
-          {(['beru', 'tuipdf', 'beru_index'] as const).map((toolId) => {
-            const item = TOOL_DATA[toolId];
-            const isSelected = activeTool === toolId;
-            return (
-              <button
-                key={toolId}
-                type="button"
-                onClick={() => {
-                  setActiveTool(toolId);
-                  setActiveTab('benchmark');
-                }}
-                className={`group inline-flex items-center gap-2 rounded-[6px] border px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider transition-all duration-150 cursor-pointer ${
-                  isSelected
-                    ? 'border-[#38bdf8] bg-[#0e1824] text-[#38bdf8] shadow-[0_0_20px_rgba(56,189,248,0.2)]'
-                    : 'border-[#1c2d3f] bg-[#0e1824]/80 text-[#93c5fd] hover:border-[#2d4560] hover:text-white'
-                }`}
-              >
-                <span
-                  className={`flex h-4 w-4 items-center justify-center rounded-[3px] font-sans text-[10px] font-black ${
-                    isSelected ? 'bg-[#38bdf8] text-[#030b14]' : 'bg-[#1c2d3f] text-[#93c5fd]'
-                  }`}
-                >
-                  {item.badgeLetter}
-                </span>
-                <span>{item.name}</span>
-                <span className="text-[10px] opacity-75 font-normal">({item.version})</span>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Outer Frame with Decorative Precision Hatch Flaps */}
-        <div className="relative mx-auto max-w-[1100px]">
-          {/* Top Decorative Flap Left */}
-          <div className="hidden sm:block absolute -top-6 left-6 z-20">
-            <div className="flex items-end">
-              <div className="h-9 w-32 rounded-t-[10px] astral-hatch border-t border-l border-[#38bdf8]/50 shadow-md" />
-              <div className="h-6 w-16 rounded-tr-[10px] astral-hatch border-t border-r border-[#38bdf8]/50" />
+    <section
+      ref={heroRef}
+      className="bg-[#fafafa] pt-[112px] pb-16 sm:pt-[128px] sm:pb-20 lg:pt-[140px] lg:pb-24 text-[#09090b]"
+    >
+      <div className="ks-container">
+        <div className="grid gap-12 lg:grid-cols-12 lg:items-start lg:gap-12">
+          {/* Left Column: Editorial Headline & Plain Copy */}
+          <div className="min-w-0 lg:col-span-6 space-y-6 lg:pt-2">
+            <div data-hero-animate className="inline-flex items-center gap-2 text-sm text-[#52525b]">
+              <span className="inline-block h-2 w-2 rounded-full bg-[#2563eb]" aria-hidden="true" />
+              <span>
+                Open-source Rust systems tooling — <span className="font-mono text-xs font-semibold text-[#09090b]">Beru v0.6.2</span>
+              </span>
             </div>
+
+            <h1
+              data-hero-animate
+              className="font-heading text-4xl sm:text-5xl lg:text-[54px] font-semibold tracking-[-0.035em] leading-[1.06] text-[#09090b]"
+            >
+              Local-first developer tools built in Rust.
+            </h1>
+
+            <p data-hero-animate className="max-w-xl text-base sm:text-lg leading-[1.65] text-[#3f3f46]">
+              <strong className="font-semibold text-[#09090b]">Beru</strong> resolves C++ builds with PubGrub SAT proofs,{' '}
+              <strong className="font-semibold text-[#09090b]">beru_index</strong> curates 223+ declarative recipes, and{' '}
+              <strong className="font-semibold text-[#09090b]">tuipdf</strong> compresses PDFs offline in your terminal.
+            </p>
+
+            <div data-hero-animate className="flex flex-wrap items-center gap-3 pt-1">
+              <Link href={current.href} className="ks-btn-primary">
+                <span>{current.ctaLabel}</span>
+                <ArrowRightIcon className="h-4 w-4" />
+              </Link>
+
+              <Link href="/docs/beru" className="ks-btn-secondary">
+                <span>Read documentation</span>
+              </Link>
+
+              <a
+                href={current.githubHref}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={`${current.name} repository on GitHub`}
+                className="inline-flex min-h-[42px] min-w-[42px] items-center justify-center rounded-[7px] border border-[#e4e4e7] bg-white text-[#3f3f46] transition-colors hover:border-[#d4d4d8] hover:text-[#09090b]"
+              >
+                <GitHubIcon className="h-4 w-4" />
+              </a>
+            </div>
+
+            {/* Clean Ruled Facts Strip */}
+            <dl
+              data-hero-animate
+              className="grid grid-cols-3 gap-6 border-t border-[#e4e4e7] pt-6 tabular-nums"
+            >
+              <div>
+                <dt className="text-xs text-[#71717a]">Build engine</dt>
+                <dd className="mt-1 font-heading text-lg font-semibold text-[#09090b]">Beru v0.6.2</dd>
+              </div>
+              <div>
+                <dt className="text-xs text-[#71717a]">Package index</dt>
+                <dd className="mt-1 font-heading text-lg font-semibold text-[#09090b]">223+ recipes</dd>
+              </div>
+              <div>
+                <dt className="text-xs text-[#71717a]">Cloud telemetry</dt>
+                <dd className="mt-1 font-heading text-lg font-semibold text-[#09090b]">Zero bytes</dd>
+              </div>
+            </dl>
           </div>
 
-          {/* Top Decorative Flap Right */}
-          <div className="hidden sm:block absolute -top-6 right-8 z-20">
-            <div className="h-6 w-44 rounded-t-[8px] astral-hatch border-t border-x border-[#38bdf8]/50 shadow-md" />
-          </div>
-
-          {/* Main Hero Spotlight Showcase Container */}
-          <div className="relative overflow-hidden rounded-[18px] sm:rounded-[22px] border border-[#1c2d3f] bg-[#0e1824] px-6 py-12 sm:px-12 sm:py-16 lg:px-20 lg:py-20 shadow-[0_24px_80px_-15px_rgba(0,0,0,0.8)]">
-            {/* Subtle inner card radial lighting */}
-            <div className="pointer-events-none absolute -top-20 left-1/2 h-56 w-[500px] -translate-x-1/2 rounded-full bg-[#38bdf8]/[0.05] blur-3xl" />
-
-            {/* Centered Product Content */}
-            <div className="relative z-10 flex flex-col items-center text-center">
-              {/* Product Square Badge with Letter */}
-              <div className="flex h-16 w-16 items-center justify-center rounded-[14px] border border-[#1c2d3f] bg-[#04070c] shadow-inner shadow-black/60">
-                <span className="font-heading text-3xl font-black text-[#38bdf8]">
-                  {current.badgeLetter}
-                </span>
-              </div>
-
-              {/* Uppercase Monospace Tracking Label */}
-              <div className="mt-4 font-mono text-xs font-bold uppercase tracking-[0.28em] text-[#38bdf8]">
-                {current.label}
-              </div>
-
-              {/* Hero Headline */}
-              <h1 className="mt-4 max-w-3xl font-heading text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight text-white leading-[1.04]">
-                {current.headline}
-              </h1>
-
-              {/* Subheadline */}
-              <p className="mt-5 max-w-2xl text-base sm:text-lg leading-relaxed text-[#93c5fd]">
-                {current.subtitle}
-              </p>
-
-              {/* Primary Action Button (Solid Ice Sky Blue, Navy Text) */}
-              <div className="mt-8 flex flex-wrap items-center justify-center gap-3.5">
-                <Link
-                  href={current.learnMoreHref}
-                  className="ks-btn bg-[#38bdf8] text-[#030b14] font-bold text-xs uppercase tracking-wider px-8 py-3.5 rounded-[6px] hover:bg-[#7dd3fc] transition-all duration-150 shadow-[0_0_20px_rgba(56,189,248,0.3)] active:scale-[0.98]"
-                >
-                  <span>Learn More</span>
-                </Link>
-
-                <Link
-                  href={current.docsHref}
-                  className="ks-btn border border-[#1c2d3f] bg-[#0c1320] text-[#93c5fd] font-bold text-xs uppercase tracking-wider px-7 py-3.5 rounded-[6px] hover:bg-[#101b2a] hover:text-white hover:border-[#38bdf8]/50 transition-all"
-                >
-                  <span>Read Docs</span>
-                </Link>
-
-                <a
-                  href={current.githubHref}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="ks-btn border border-[#1c2d3f] bg-[#0c1320] text-[#93c5fd] font-bold text-xs uppercase tracking-wider px-5 py-3.5 rounded-[6px] hover:bg-[#101b2a] hover:text-white hover:border-[#38bdf8]/50 transition-all"
-                  aria-label="GitHub Repository"
-                >
-                  <GitHubIcon className="h-4 w-4" />
-                </a>
-              </div>
-
-              {/* Benchmark & Terminal Showcase Box */}
-              <div className="mt-12 w-full max-w-3xl rounded-[12px] border border-[#1c2d3f] bg-[#04070c]/95 p-4 sm:p-6 text-left shadow-2xl backdrop-blur-md">
-                {/* Console / Benchmark Header Bar */}
-                <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[#1c2d3f] pb-3.5">
-                  <div className="flex items-center gap-2">
-                    <span className="h-2.5 w-2.5 rounded-full bg-[#ef4444]" />
-                    <span className="h-2.5 w-2.5 rounded-full bg-[#f59e0b]" />
-                    <span className="h-2.5 w-2.5 rounded-full bg-[#34d399]" />
-                    <span className="ml-2 font-mono text-[11px] font-bold uppercase tracking-wider text-[#64748b]">
-                      {current.name} Studio
-                    </span>
-                  </div>
-
-                  {/* Showcase View Switcher Tabs */}
-                  <div className="flex items-center gap-1 rounded-[6px] bg-[#070c14] p-1 border border-[#1c2d3f]">
-                    <button
-                      type="button"
-                      onClick={() => setActiveTab('benchmark')}
-                      className={`rounded-[4px] px-2.5 py-1 font-mono text-[11px] font-semibold transition-colors cursor-pointer ${
-                        activeTab === 'benchmark'
-                          ? 'bg-[#38bdf8] text-[#030b14]'
-                          : 'text-[#93c5fd] hover:text-white'
-                      }`}
-                    >
-                      Benchmark
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setActiveTab('install')}
-                      className={`rounded-[4px] px-2.5 py-1 font-mono text-[11px] font-semibold transition-colors cursor-pointer ${
-                        activeTab === 'install'
-                          ? 'bg-[#38bdf8] text-[#030b14]'
-                          : 'text-[#93c5fd] hover:text-white'
-                      }`}
-                    >
-                      Install
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setActiveTab('manifest')}
-                      className={`rounded-[4px] px-2.5 py-1 font-mono text-[11px] font-semibold transition-colors cursor-pointer ${
-                        activeTab === 'manifest'
-                          ? 'bg-[#38bdf8] text-[#030b14]'
-                          : 'text-[#93c5fd] hover:text-white'
-                      }`}
-                    >
-                      Config
-                    </button>
-                  </div>
+          {/* Right Column: Obsidian Terminal Specimen */}
+          <div data-hero-animate className="min-w-0 lg:col-span-6">
+            <div className="ks-terminal overflow-hidden shadow-[0_20px_50px_-20px_rgba(9,9,11,0.28)]">
+              {/* Top Tool Switcher */}
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#27272a] bg-[#18181b] px-4 py-2.5">
+                <div role="tablist" aria-label="KnightShadows tools" className="flex items-center gap-1">
+                  {(['beru', 'tuipdf', 'beru_index'] as const).map((toolId) => {
+                    const item = TOOL_SPECIMENS[toolId];
+                    const isSelected = activeTool === toolId;
+                    return (
+                      <button
+                        key={toolId}
+                        type="button"
+                        role="tab"
+                        aria-selected={isSelected}
+                        onClick={() => {
+                          setActiveTool(toolId);
+                          setActiveTab('output');
+                        }}
+                        className={`rounded-[5px] px-2.5 py-1 font-mono text-xs font-medium transition-colors cursor-pointer ${
+                          isSelected
+                            ? 'bg-[#27272a] text-white'
+                            : 'text-[#a1a1aa] hover:text-white'
+                        }`}
+                        translate="no"
+                      >
+                        {item.name}
+                      </button>
+                    );
+                  })}
                 </div>
 
-                {/* Tab 1: Live Benchmark Chart */}
-                {activeTab === 'benchmark' && (
-                  <div>
-                    <div className="mb-4 flex items-center justify-between">
-                      <p className="font-mono text-xs font-medium text-[#93c5fd]">
-                        {current.benchTitle}
-                      </p>
-                      <span className="rounded bg-[#34d399]/15 px-2 py-0.5 font-mono text-[10px] font-bold text-[#34d399] border border-[#34d399]/30">
-                        Lower is better
-                      </span>
+                <div role="tablist" aria-label="Specimen views" className="flex items-center gap-1">
+                  {(
+                    [
+                      { id: 'output', label: 'CLI' },
+                      { id: 'config', label: 'Config' },
+                      { id: 'install', label: 'Install' },
+                    ] as const
+                  ).map((tab) => (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={activeTab === tab.id}
+                      onClick={() => setActiveTab(tab.id)}
+                      className={`rounded-[5px] px-2 py-1 font-mono text-[11px] font-medium transition-colors cursor-pointer ${
+                        activeTab === tab.id
+                          ? 'bg-[#2563eb] text-white'
+                          : 'text-[#a1a1aa] hover:text-white'
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Specimen Body */}
+              <div className="p-5 sm:p-6 min-h-[280px] flex flex-col justify-between">
+                {activeTab === 'output' && (
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between border-b border-[#27272a] pb-2.5 text-xs font-mono">
+                      <code className="text-[#60a5fa]" translate="no">
+                        {current.commandLabel}
+                      </code>
+                      <span className="text-[#a1a1aa] tabular-nums">{current.version}</span>
                     </div>
-
-                    <div className="space-y-3">
-                      {current.benchmarks.map((bench) => (
-                        <div key={bench.name} className="space-y-1">
-                          <div className="flex items-center justify-between text-xs">
-                            <span
-                              className={`font-mono font-medium ${
-                                bench.isBeru ? 'text-white font-bold' : 'text-[#64748b]'
-                              }`}
-                            >
-                              {bench.name}
-                            </span>
-                            <div className="flex items-center gap-2 font-mono">
-                              <span
-                                className={`font-bold ${
-                                  bench.isBeru ? 'text-[#38bdf8]' : 'text-[#93c5fd]'
-                                }`}
-                              >
-                                {bench.time}
-                              </span>
-                              {bench.note && (
-                                <span
-                                  className={`text-[10px] ${
-                                    bench.isBeru
-                                      ? 'text-[#34d399] font-bold'
-                                      : 'text-[#64748b]'
-                                  }`}
-                                >
-                                  ({bench.note})
-                                </span>
-                              )}
-                            </div>
-                          </div>
-
-                          {/* Benchmark Bar */}
-                          <div className="h-6 w-full rounded-[4px] bg-[#070c14] p-1 overflow-hidden border border-[#1c2d3f]/60">
-                            <div
-                              className={`h-full rounded-[3px] transition-all duration-500 flex items-center px-2 text-[10px] font-mono font-bold ${
-                                bench.isBeru
-                                  ? 'bg-[#38bdf8] text-[#030b14] shadow-[0_0_12px_rgba(56,189,248,0.4)]'
-                                  : 'bg-[#1c2d3f] text-[#93c5fd]'
-                              }`}
-                              style={{ width: bench.barWidth }}
-                            >
-                              {bench.isBeru ? '⚡ FASTEST' : ''}
-                            </div>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {/* Tab 2: Quick Install Terminal */}
-                {activeTab === 'install' && (
-                  <div>
-                    <p className="mb-2 font-mono text-xs text-[#64748b]">
-                      Run in your terminal to install the standalone binary:
-                    </p>
-                    <CopyCode command={current.installCmd} />
-                    <p className="mt-3 font-mono text-[11px] text-[#64748b]">
-                      Supports Linux (x86_64, aarch64), macOS (Apple Silicon &amp; Intel), and Windows.
-                    </p>
-                  </div>
-                )}
-
-                {/* Tab 3: Configuration Manifest */}
-                {activeTab === 'manifest' && (
-                  <div>
-                    <pre className="overflow-x-auto rounded-[6px] bg-[#070c14] p-3.5 font-mono text-xs text-[#38bdf8] leading-relaxed border border-[#1c2d3f]">
-                      <code>{current.manifestSnippet}</code>
+                    <pre className="overflow-x-auto ks-no-scrollbar font-mono text-xs sm:text-[13px] leading-[1.7] text-[#e4e4e7]">
+                      <code translate="no">{current.terminalOutput}</code>
                     </pre>
                   </div>
                 )}
+
+                {activeTab === 'config' && (
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between border-b border-[#27272a] pb-2.5 text-xs font-mono">
+                      <span className="text-[#60a5fa]" translate="no">
+                        {current.configTitle}
+                      </span>
+                      <span className="text-[#a1a1aa]">{current.license}</span>
+                    </div>
+                    <pre className="overflow-x-auto ks-no-scrollbar font-mono text-xs sm:text-[13px] leading-[1.7] text-[#e4e4e7]">
+                      <code translate="no">{current.configSnippet}</code>
+                    </pre>
+                  </div>
+                )}
+
+                {activeTab === 'install' && (
+                  <div className="space-y-4 my-auto">
+                    <p className="font-mono text-xs text-[#d4d4d8]">
+                      Install {current.name} locally:
+                    </p>
+                    <CopyCode command={current.installCmd} className="border-[#3f3f46] bg-[#18181b]" />
+                    <p className="text-xs leading-relaxed text-[#a1a1aa]">{current.platformNote}</p>
+                  </div>
+                )}
+
+                <div className="mt-6 flex items-center justify-between border-t border-[#27272a] pt-3 text-xs text-[#a1a1aa]">
+                  <span className="truncate">{current.role}</span>
+                  <Link
+                    href={current.href}
+                    className="shrink-0 font-mono font-medium text-[#60a5fa] hover:underline ml-3"
+                  >
+                    Overview →
+                  </Link>
+                </div>
               </div>
             </div>
           </div>

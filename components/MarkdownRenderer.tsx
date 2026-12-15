@@ -20,20 +20,20 @@ function renderInline(text: string): React.ReactNode[] {
       nodes.push(
         <code
           key={key++}
-          className="rounded-[4px] border border-[#1c2d3f] bg-[#04070c] px-1.5 py-0.5 font-mono text-[0.86em] font-semibold text-[#38bdf8]"
+          className="rounded-[4px] border border-[#e4e4e7] bg-[#f4f4f5] px-1.5 py-0.5 font-mono text-[0.86em] font-medium text-[#09090b]"
         >
           {token.slice(1, -1)}
         </code>
       );
     } else if (token.startsWith('**')) {
       nodes.push(
-        <strong key={key++} className="font-semibold text-white">
+        <strong key={key++} className="font-semibold text-[#09090b]">
           {renderInline(token.slice(2, -2))}
         </strong>
       );
     } else if (token.startsWith('*')) {
       nodes.push(
-        <em key={key++} className="italic text-[#93c5fd]">
+        <em key={key++} className="italic text-[#3f3f46]">
           {renderInline(token.slice(1, -1))}
         </em>
       );
@@ -49,7 +49,7 @@ function renderInline(text: string): React.ReactNode[] {
               href={rawHref}
               target="_blank"
               rel="noreferrer"
-              className="font-semibold text-[#38bdf8] underline decoration-[#38bdf8]/40 underline-offset-4 hover:decoration-[#38bdf8]"
+              className="font-medium text-[#2563eb] underline decoration-[#2563eb]/30 underline-offset-4 hover:decoration-[#2563eb]"
             >
               {renderInline(label)}
             </a>
@@ -59,7 +59,7 @@ function renderInline(text: string): React.ReactNode[] {
             <Link
               key={key++}
               href={fileToHref(rawHref)}
-              className="font-semibold text-[#38bdf8] underline decoration-[#38bdf8]/40 underline-offset-4 hover:decoration-[#38bdf8]"
+              className="font-medium text-[#2563eb] underline decoration-[#2563eb]/30 underline-offset-4 hover:decoration-[#2563eb]"
             >
               {renderInline(label)}
             </Link>
@@ -69,7 +69,7 @@ function renderInline(text: string): React.ReactNode[] {
             <a
               key={key++}
               href={rawHref}
-              className="font-semibold text-[#38bdf8] underline underline-offset-4"
+              className="font-medium text-[#2563eb] underline underline-offset-4"
             >
               {renderInline(label)}
             </a>
@@ -119,12 +119,12 @@ function MermaidPipelineCard() {
   ];
 
   return (
-    <div className="my-6 rounded-[14px] border border-[#1c2d3f] bg-[#0e1824] p-5 sm:p-6 text-white shadow-lg">
+    <div className="my-6 rounded-[10px] border border-[#e4e4e7] bg-white p-5 sm:p-6 text-[#09090b]">
       <div className="mb-4 flex items-center justify-between">
-        <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#38bdf8]">
+        <span className="font-mono text-xs font-semibold text-[#2563eb]">
           Pipeline Flow Diagram
         </span>
-        <span className="rounded bg-[#04070c] border border-[#1c2d3f] px-2 py-0.5 font-mono text-[10px] font-bold text-[#34d399]">
+        <span className="rounded bg-[#f4f4f5] border border-[#e4e4e7] px-2 py-0.5 font-mono text-[10px] font-medium text-[#3f3f46]">
           4-Stage Architecture
         </span>
       </div>
@@ -132,16 +132,16 @@ function MermaidPipelineCard() {
         {stages.map((st, idx) => (
           <div
             key={st.num}
-            className="relative rounded-[10px] border border-[#1c2d3f] bg-[#04070c] p-4"
+            className="relative rounded-[8px] border border-[#e4e4e7] bg-[#fafafa] p-4"
           >
             <div className="flex items-center justify-between">
-              <span className="font-mono text-[11px] font-bold text-[#38bdf8]">{st.num}</span>
-              <span className="font-mono text-[10px] text-[#64748b]">{st.crate}</span>
+              <span className="font-mono text-[11px] font-semibold text-[#2563eb]">{st.num}</span>
+              <span className="font-mono text-[10px] text-[#71717a]">{st.crate}</span>
             </div>
-            <div className="mt-1.5 font-heading text-base font-bold text-white">
+            <div className="mt-1.5 font-heading text-base font-semibold text-[#09090b]">
               {idx + 1}. {st.name}
             </div>
-            <p className="mt-2 font-mono text-[11px] leading-relaxed text-[#93c5fd]">{st.detail}</p>
+            <p className="mt-2 font-mono text-[11px] leading-relaxed text-[#3f3f46]">{st.detail}</p>
           </div>
         ))}
       </div>
@@ -202,9 +202,50 @@ export default function MarkdownRenderer({ markdown }: { markdown: string }) {
       continue;
     }
 
+    // Blockquotes & GitHub Callout Alerts (> [!NOTE], > [!TIP], > [!WARNING], > [!IMPORTANT], > [!CAUTION])
+    if (line.trim().startsWith('>')) {
+      const quoteLines: string[] = [];
+      while (i < lines.length && lines[i].trim().startsWith('>')) {
+        quoteLines.push(lines[i].replace(/^\s*>\s?/, ''));
+        i++;
+      }
+      const firstLine = quoteLines[0]?.trim() ?? '';
+      const alertMatch = firstLine.match(/^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]$/i);
+      const alertKind = alertMatch ? alertMatch[1].toUpperCase() : null;
+      const bodyLines = alertKind ? quoteLines.slice(1) : quoteLines;
+
+      const alertStyles: Record<string, { border: string; bg: string; label: string; color: string }> = {
+        NOTE: { border: 'border-[#2563eb]', bg: 'bg-[#eff6ff]', label: 'Note', color: 'text-[#1d4ed8]' },
+        TIP: { border: 'border-[#16a34a]', bg: 'bg-[#f0fdf4]', label: 'Tip', color: 'text-[#15803d]' },
+        IMPORTANT: { border: 'border-[#2563eb]', bg: 'bg-[#eff6ff]', label: 'Important', color: 'text-[#1d4ed8]' },
+        WARNING: { border: 'border-[#d97706]', bg: 'bg-[#fffbeb]', label: 'Warning', color: 'text-[#b45309]' },
+        CAUTION: { border: 'border-[#dc2626]', bg: 'bg-[#fef2f2]', label: 'Caution', color: 'text-[#b91c1c]' },
+      };
+      const style = alertKind ? alertStyles[alertKind] : null;
+
+      blocks.push(
+        <blockquote
+          key={blockKey++}
+          className={`my-5 rounded-r-[8px] border-l-4 px-4 py-3 text-sm leading-relaxed ${
+            style
+              ? `${style.border} ${style.bg} text-[#27272a]`
+              : 'border-[#d4d4d8] bg-[#f4f4f5] text-[#3f3f46]'
+          }`}
+        >
+          {style && (
+            <div className={`mb-1 font-mono text-xs font-semibold uppercase tracking-wider ${style.color}`}>
+              {style.label}
+            </div>
+          )}
+          <p>{renderInline(bodyLines.join(' ').trim())}</p>
+        </blockquote>
+      );
+      continue;
+    }
+
     // Horizontal rule
     if (/^---+$/.test(line.trim())) {
-      blocks.push(<hr key={blockKey++} className="my-8 border-[#1e293b]" />);
+      blocks.push(<hr key={blockKey++} className="my-8 border-[#e4e4e7]" />);
       i++;
       continue;
     }
@@ -219,7 +260,7 @@ export default function MarkdownRenderer({ markdown }: { markdown: string }) {
         blocks.push(
           <h1
             key={blockKey++}
-            className="mb-4 font-heading text-3xl font-bold tracking-tight text-white sm:text-4xl"
+            className="mb-4 font-heading text-3xl font-semibold tracking-tight text-[#09090b] sm:text-4xl"
           >
             {renderInline(content)}
           </h1>
@@ -230,11 +271,11 @@ export default function MarkdownRenderer({ markdown }: { markdown: string }) {
           <h2
             key={blockKey++}
             id={id}
-            className="mt-10 mb-4 scroll-mt-32 border-b border-[#1c2d3f] pb-2 font-heading text-2xl font-bold tracking-tight text-white"
+            className="mt-10 mb-4 scroll-mt-32 border-b border-[#e4e4e7] pb-2 font-heading text-2xl font-semibold tracking-tight text-[#09090b]"
           >
             <a href={`#${id}`} className="group inline-flex items-center gap-2">
               <span>{renderInline(content)}</span>
-              <span className="font-mono text-base text-[#38bdf8] opacity-0 transition-opacity group-hover:opacity-100">
+              <span className="font-mono text-base text-[#2563eb] opacity-0 transition-opacity group-hover:opacity-100">
                 #
               </span>
             </a>
@@ -246,11 +287,11 @@ export default function MarkdownRenderer({ markdown }: { markdown: string }) {
           <h3
             key={blockKey++}
             id={id}
-            className="mt-7 mb-3 scroll-mt-32 font-heading text-xl font-bold text-white"
+            className="mt-7 mb-3 scroll-mt-32 font-heading text-xl font-semibold text-[#09090b]"
           >
             <a href={`#${id}`} className="group inline-flex items-center gap-1.5">
               <span>{renderInline(content)}</span>
-              <span className="font-mono text-sm text-[#38bdf8] opacity-0 transition-opacity group-hover:opacity-100">
+              <span className="font-mono text-sm text-[#2563eb] opacity-0 transition-opacity group-hover:opacity-100">
                 #
               </span>
             </a>
@@ -258,7 +299,7 @@ export default function MarkdownRenderer({ markdown }: { markdown: string }) {
         );
       } else {
         blocks.push(
-          <h4 key={blockKey++} className="mt-5 mb-2 font-heading text-base font-bold text-white">
+          <h4 key={blockKey++} className="mt-5 mb-2 font-heading text-base font-semibold text-[#09090b]">
             {renderInline(content)}
           </h4>
         );
@@ -288,23 +329,23 @@ export default function MarkdownRenderer({ markdown }: { markdown: string }) {
       blocks.push(
         <div
           key={blockKey++}
-          className="my-6 overflow-x-auto ks-no-scrollbar rounded-[12px] border border-[#1c2d3f] bg-[#0e1824]"
+          className="my-6 overflow-x-auto ks-no-scrollbar rounded-[10px] border border-[#e4e4e7] bg-white"
         >
           <table className="w-full min-w-[540px] text-left text-sm">
-            <thead className="bg-[#04070c] border-b border-[#1c2d3f] font-mono text-xs uppercase tracking-wider text-[#64748b]">
+            <thead className="bg-[#f4f4f5] border-b border-[#e4e4e7] font-mono text-xs text-[#52525b]">
               <tr>
                 {headers.map((h, hi) => (
-                  <th key={hi} className="px-4 py-3 font-bold text-white">
+                  <th key={hi} className="px-4 py-3 font-semibold text-[#09090b]">
                     {renderInline(h)}
                   </th>
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#1c2d3f]">
+            <tbody className="divide-y divide-[#e4e4e7]">
               {rows.map((row, ri) => (
-                <tr key={ri} className="hover:bg-[#132030]">
+                <tr key={ri} className="hover:bg-[#fafafa]">
                   {row.map((cell, ci) => (
-                    <td key={ci} className="px-4 py-3 align-top text-[#93c5fd] leading-relaxed">
+                    <td key={ci} className="px-4 py-3 align-top text-[#3f3f46] leading-relaxed">
                       {renderInline(cell)}
                     </td>
                   ))}
@@ -337,7 +378,7 @@ export default function MarkdownRenderer({ markdown }: { markdown: string }) {
       blocks.push(
         <Tag
           key={blockKey++}
-          className={`my-4 space-y-2 pl-5 text-[#93c5fd] ${
+          className={`my-4 space-y-2 pl-5 text-[#3f3f46] ${
             isOrdered ? 'list-decimal' : 'list-disc'
           }`}
         >
@@ -345,7 +386,7 @@ export default function MarkdownRenderer({ markdown }: { markdown: string }) {
             <li
               key={idx}
               style={it.indent >= 2 ? { marginLeft: '1.25rem' } : undefined}
-              className="leading-relaxed marker:text-[#38bdf8]"
+              className="leading-relaxed marker:text-[#2563eb]"
             >
               {renderInline(it.content)}
             </li>
@@ -364,6 +405,7 @@ export default function MarkdownRenderer({ markdown }: { markdown: string }) {
       !lines[i].startsWith('```') &&
       !/^---+$/.test(lines[i].trim()) &&
       !lines[i].trim().startsWith('|') &&
+      !lines[i].trim().startsWith('>') &&
       !/^(\s*)(\*|-|\d+\.)\s+/.test(lines[i])
     ) {
       paraLines.push(lines[i].trim());
@@ -371,7 +413,7 @@ export default function MarkdownRenderer({ markdown }: { markdown: string }) {
     }
 
     blocks.push(
-      <p key={blockKey++} className="my-4 text-base leading-[1.75] text-[#94a3b8]">
+      <p key={blockKey++} className="my-4 text-base leading-[1.75] text-[#3f3f46]">
         {renderInline(paraLines.join(' '))}
       </p>
     );

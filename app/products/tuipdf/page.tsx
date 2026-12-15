@@ -33,45 +33,43 @@ export default function TuipdfPage() {
   const tuipdf = PRODUCTS.find((p) => p.id === 'tuipdf')!;
 
   return (
-    <div className="min-h-screen bg-[#070c14] text-white">
+    <div className="min-h-screen bg-[#fafafa] text-[#09090b]">
       <Navbar />
-      <main className="pt-[104px] sm:pt-[116px] lg:pt-[128px]">
+      <main id="main-content" className="pt-16">
         {/* Hero */}
-        <section className="relative overflow-hidden bg-[#0c1320] pb-16 pt-12 lg:pb-24 lg:pt-16 border-b border-[#1c2d3f]">
-          <div className="pointer-events-none absolute inset-0 ks-grid-pattern opacity-40" />
-          <div className="ks-container relative z-10">
-            <div className="flex items-center gap-2 font-mono text-xs text-[#64748b]">
-              <Link href="/" className="hover:text-[#38bdf8]">Home</Link>
-              <span>/</span>
-              <span className="font-semibold text-white">tuipdf</span>
+        <section className="bg-[#fafafa] pb-16 pt-12 lg:pb-20 lg:pt-16 border-b border-[#e4e4e7]">
+          <div className="ks-container">
+            <div className="flex items-center gap-2 font-mono text-xs text-[#71717a]">
+              <Link href="/" className="hover:text-[#09090b]">
+                Home
+              </Link>
+              <span aria-hidden="true">/</span>
+              <span className="font-medium text-[#09090b]" translate="no">
+                tuipdf
+              </span>
             </div>
 
             <div className="mt-8 grid gap-10 lg:grid-cols-12 lg:items-center">
               <div className="lg:col-span-7 space-y-6">
-                <div className="inline-flex items-center gap-3 rounded-[8px] border border-[#1c2d3f] bg-[#0e1824] px-3.5 py-2">
-                  <span className="flex h-7 w-7 items-center justify-center rounded-[5px] bg-[#132030] text-[#38bdf8]">
-                    <TuipdfIcon className="h-4 w-4" />
+                <div className="inline-flex items-center gap-2.5 rounded-[7px] border border-[#e4e4e7] bg-white px-3 py-1.5">
+                  <span className="flex h-6 w-6 items-center justify-center rounded-[5px] bg-[#f4f4f5] text-[#09090b]">
+                    <TuipdfIcon className="h-3.5 w-3.5" />
                   </span>
-                  <span className="font-mono text-xs font-bold uppercase tracking-wider text-white">
+                  <span className="font-mono text-xs font-medium text-[#3f3f46] tabular-nums">
                     {tuipdf.version} · {tuipdf.language} · {tuipdf.license}
                   </span>
                 </div>
 
-                <h1 className="font-heading text-4xl sm:text-6xl font-bold tracking-tight text-white">
+                <h1 className="font-heading text-4xl sm:text-5xl lg:text-[52px] font-semibold tracking-[-0.03em] text-[#09090b]">
                   Offline PDF compression inside your terminal
                 </h1>
 
-                <p className="text-lg leading-relaxed text-[#93c5fd]">
+                <p className="text-base sm:text-lg leading-relaxed text-[#3f3f46]">
                   {tuipdf.description}
                 </p>
 
-                <div className="flex flex-wrap gap-3 pt-2">
-                  <a
-                    href={tuipdf.repoUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="ks-btn-cyan"
-                  >
+                <div className="flex flex-wrap gap-3 pt-1">
+                  <a href={tuipdf.repoUrl} target="_blank" rel="noreferrer" className="ks-btn-primary">
                     <GitHubIcon className="h-4 w-4" />
                     <span>KnightShadows/tuipdf</span>
                     <ExternalLinkIcon className="h-4 w-4" />
@@ -79,11 +77,11 @@ export default function TuipdfPage() {
                 </div>
               </div>
 
-              <div className="lg:col-span-5 space-y-4 rounded-[14px] border border-[#1c2d3f] bg-[#0e1824] p-6 shadow-xl">
-                <h2 className="font-heading text-lg font-bold text-white">Install tuipdf</h2>
+              <div className="ks-panel lg:col-span-5 space-y-4 p-6">
+                <h2 className="font-heading text-lg font-semibold text-[#09090b]">Install tuipdf</h2>
                 {tuipdf.installCommands.map((item) => (
                   <div key={item.label} className="space-y-1.5">
-                    <span className="font-mono text-xs font-semibold text-[#64748b]">
+                    <span className="font-mono text-xs font-medium text-[#52525b]">
                       {item.label}
                     </span>
                     <CopyCode command={item.command} />
@@ -95,15 +93,14 @@ export default function TuipdfPage() {
         </section>
 
         {/* Architecture Pipeline */}
-        <section className="py-16 lg:py-24 bg-[#070c14]">
+        <section className="py-16 lg:py-24 bg-white">
           <div className="ks-container space-y-12">
             <div className="space-y-2">
-              <span className="ks-subtitle">Architecture</span>
-              <h2 className="font-heading text-3xl sm:text-4xl font-bold text-white">
+              <h2 className="font-heading text-3xl sm:text-4xl font-semibold tracking-tight text-[#09090b]">
                 Per-object pure-Rust compression pipeline
               </h2>
-              <p className="max-w-2xl text-base text-[#93c5fd]">
-                Vectors, fonts, and page content streams remain untouched while raster imagery is intelligently decoded, color-corrected, and re-encoded.
+              <p className="max-w-2xl text-base text-[#52525b]">
+                Vectors, fonts, and page content streams remain untouched while raster imagery is decoded, color-verified, and re-encoded.
               </p>
             </div>
 
@@ -111,16 +108,23 @@ export default function TuipdfPage() {
               {TUIPDF_PIPELINE.map((stage) => (
                 <div
                   key={stage.step}
-                  className="rounded-[14px] border border-[#1c2d3f] bg-[#0e1824] p-6 shadow-sm hover:border-[#2d4560] transition-colors"
+                  className="rounded-[10px] border border-[#e4e4e7] bg-[#fafafa] p-6"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs font-bold text-[#38bdf8]">STAGE {stage.step}</span>
-                    <span className="rounded bg-[#132030] border border-[#1c2d3f] px-2 py-0.5 font-mono text-[11px] font-semibold text-white">
+                    <span className="font-mono text-xs font-semibold text-[#2563eb] tabular-nums">
+                      STAGE {stage.step}
+                    </span>
+                    <span
+                      className="rounded border border-[#e4e4e7] bg-white px-2 py-0.5 font-mono text-[11px] font-medium text-[#09090b]"
+                      translate="no"
+                    >
                       {stage.module}
                     </span>
                   </div>
-                  <h3 className="mt-3 font-heading text-xl font-bold text-white">{stage.name}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-[#93c5fd]">{stage.detail}</p>
+                  <h3 className="mt-3 font-heading text-xl font-semibold text-[#09090b]">
+                    {stage.name}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[#52525b]">{stage.detail}</p>
                 </div>
               ))}
             </div>
@@ -128,32 +132,41 @@ export default function TuipdfPage() {
         </section>
 
         {/* Compression Tiers & Keyboard Shortcuts */}
-        <section className="bg-[#0c1320] py-16 lg:py-24 text-white border-y border-[#1c2d3f]">
+        <section className="bg-[#f4f4f5] py-16 lg:py-24 text-[#09090b] border-y border-[#e4e4e7]">
           <div className="ks-container grid gap-10 lg:grid-cols-12">
             <div className="lg:col-span-7 space-y-5">
-              <span className="ks-subtitle">Profiles</span>
-              <h2 className="font-heading text-3xl font-bold text-white">Three compression tiers</h2>
+              <h2 className="font-heading text-3xl font-semibold tracking-tight text-[#09090b]">
+                Three compression tiers
+              </h2>
               <div className="grid gap-4 sm:grid-cols-3">
                 {TUIPDF_TIERS.map((tier) => (
-                  <div key={tier.name} className="rounded-[12px] border border-[#1c2d3f] bg-[#0e1824] p-5 hover:border-[#2d4560] transition-colors">
-                    <div className="font-heading text-xl font-bold text-[#38bdf8]">{tier.name}</div>
-                    <div className="mt-1 font-mono text-xs font-semibold text-white">{tier.quality}</div>
-                    <p className="mt-3 text-xs leading-relaxed text-[#64748b]">{tier.note}</p>
+                  <div
+                    key={tier.name}
+                    className="rounded-[10px] border border-[#e4e4e7] bg-white p-5"
+                  >
+                    <div className="font-heading text-xl font-semibold text-[#09090b]">
+                      {tier.name}
+                    </div>
+                    <div className="mt-1 font-mono text-xs font-semibold text-[#2563eb] tabular-nums">
+                      {tier.quality}
+                    </div>
+                    <p className="mt-3 text-xs leading-relaxed text-[#52525b]">{tier.note}</p>
                   </div>
                 ))}
               </div>
             </div>
 
             <div className="lg:col-span-5 space-y-5">
-              <span className="ks-subtitle">TUI Ergonomics</span>
-              <h2 className="font-heading text-3xl font-bold text-white">Keyboard Shortcuts</h2>
-              <div className="divide-y divide-[#1c2d3f] rounded-[12px] border border-[#1c2d3f] bg-[#0e1824]">
+              <h2 className="font-heading text-3xl font-semibold tracking-tight text-[#09090b]">
+                Keyboard shortcuts
+              </h2>
+              <div className="divide-y divide-[#e4e4e7] rounded-[10px] border border-[#e4e4e7] bg-white">
                 {KEYBOARD_SHORTCUTS.map((sc) => (
                   <div key={sc.key} className="flex items-center justify-between gap-4 p-4">
-                    <kbd className="rounded bg-[#38bdf8] px-2.5 py-1 font-mono text-xs font-bold text-[#030b14]">
+                    <kbd className="rounded bg-[#09090b] px-2.5 py-1 font-mono text-xs font-medium text-white">
                       {sc.key}
                     </kbd>
-                    <span className="text-right text-xs sm:text-sm text-[#93c5fd]">{sc.action}</span>
+                    <span className="text-right text-xs sm:text-sm text-[#3f3f46]">{sc.action}</span>
                   </div>
                 ))}
               </div>
@@ -162,18 +175,21 @@ export default function TuipdfPage() {
         </section>
 
         {/* Tech Stack */}
-        <section className="py-16 lg:py-24 bg-[#070c14]">
+        <section className="py-16 lg:py-24 bg-white">
           <div className="ks-container space-y-2">
-            <span className="ks-subtitle">Dependencies</span>
-            <h2 className="font-heading text-3xl font-bold text-white">Pure-Rust technology stack</h2>
+            <h2 className="font-heading text-3xl font-semibold tracking-tight text-[#09090b]">
+              Pure-Rust technology stack
+            </h2>
             <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {TECH_STACK.map((crate) => (
                 <div
                   key={crate.name}
-                  className="rounded-[12px] border border-[#1c2d3f] bg-[#0e1824] p-5 hover:border-[#2d4560] transition-colors"
+                  className="rounded-[10px] border border-[#e4e4e7] bg-[#fafafa] p-5"
                 >
-                  <div className="font-mono text-base font-bold text-[#38bdf8]">{crate.name}</div>
-                  <p className="mt-1.5 text-sm text-[#93c5fd]">{crate.role}</p>
+                  <div className="font-mono text-base font-semibold text-[#2563eb]" translate="no">
+                    {crate.name}
+                  </div>
+                  <p className="mt-1.5 text-sm text-[#3f3f46]">{crate.role}</p>
                 </div>
               ))}
             </div>

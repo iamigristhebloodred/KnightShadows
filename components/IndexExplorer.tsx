@@ -1,6 +1,7 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import CopyCode from './CopyCode';
 import { CheckIcon, ExternalLinkIcon } from './Icons';
 import {
@@ -17,12 +18,51 @@ const CATEGORY_COUNTS: Record<string, number> = Object.fromEntries(
 );
 
 export default function IndexExplorer() {
-  const [query, setQuery] = useState('');
-  const [activeCategory, setActiveCategory] = useState<string>('All');
-  const [selectedPkg, setSelectedPkg] = useState<string>('fmt');
+  const searchParams = useSearchParams();
+  const initialQuery = searchParams.get('q') ?? '';
+  const rawCategory = searchParams.get('category');
+  const initialCategory =
+    rawCategory && (rawCategory === 'All' || BERU_PACKAGE_CATEGORIES_ORDER.includes(rawCategory as never))
+      ? rawCategory
+      : 'All';
+  const rawPkg = searchParams.get('pkg');
+  const initialPkg = rawPkg && BERU_PACKAGE_MAP[rawPkg] ? rawPkg : 'fmt';
+
+  return (
+    <IndexExplorerInner
+      key={`${initialQuery}|${initialCategory}|${initialPkg}`}
+      initialQuery={initialQuery}
+      initialCategory={initialCategory}
+      initialPkg={initialPkg}
+    />
+  );
+}
+
+function IndexExplorerInner({
+  initialQuery,
+  initialCategory,
+  initialPkg,
+}: {
+  initialQuery: string;
+  initialCategory: string;
+  initialPkg: string;
+}) {
+  const [query, setQuery] = useState(initialQuery);
+  const [activeCategory, setActiveCategory] = useState<string>(initialCategory);
+  const [selectedPkg, setSelectedPkg] = useState<string>(initialPkg);
 
   const categories = ['All', ...BERU_PACKAGE_CATEGORIES_ORDER];
   const selectedMeta = BERU_PACKAGE_MAP[selectedPkg];
+
+  useEffect(() => {
+    const params = new URLSearchParams();
+    if (query.trim()) params.set('q', query.trim());
+    if (activeCategory !== 'All') params.set('category', activeCategory);
+    if (selectedPkg && selectedPkg !== 'fmt') params.set('pkg', selectedPkg);
+    const qs = params.toString();
+    const nextUrl = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
+    window.history.replaceState(null, '', nextUrl);
+  }, [query, activeCategory, selectedPkg]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -43,32 +83,34 @@ export default function IndexExplorer() {
   return (
     <div className="space-y-8">
       {/* Search + Selected Package Action Bar */}
-      <div className="grid gap-6 lg:grid-cols-12 lg:items-start rounded-[14px] border border-[#1c2d3f] bg-[#0e1824] p-5 sm:p-7 shadow-lg">
+      <div className="grid gap-6 lg:grid-cols-12 lg:items-start rounded-[10px] border border-[#e4e4e7] bg-[#fafafa] p-5 sm:p-7">
         <div className="lg:col-span-6 space-y-2">
-          <label htmlFor="pkg-search" className="ks-subtitle">
-            Search {BERU_PACKAGE_CATALOG.length} Package Recipes
+          <label htmlFor="pkg-search" className="block font-mono text-xs font-medium text-[#3f3f46]">
+            Search {BERU_PACKAGE_CATALOG.length} package recipes
           </label>
           <input
             id="pkg-search"
             type="search"
+            spellCheck={false}
+            autoComplete="off"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search library or use case (e.g. json, tls, gui, sql)..."
-            className="w-full rounded-[8px] border border-[#1c2d3f] bg-[#04070c] px-4 py-3 font-mono text-sm text-white placeholder:text-[#64748b] focus:border-[#38bdf8] focus:outline-none"
+            placeholder="Search library or use case (e.g. json, tls, gui, sql)…"
+            className="w-full rounded-[7px] border border-[#d4d4d8] bg-white px-4 py-2.5 font-mono text-sm text-[#09090b] placeholder:text-[#71717a] focus:border-[#2563eb]"
           />
-          <p className="text-xs text-[#64748b]">
-            Filter by library name, category, or what it is used for.
+          <p className="text-xs text-[#71717a]">
+            Filter by library name, category, or intended workload.
           </p>
         </div>
 
         <div className="lg:col-span-6 space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <span className="font-mono text-xs font-bold text-[#38bdf8] uppercase tracking-wider">
+              <span className="font-mono text-xs font-semibold text-[#09090b]" translate="no">
                 Selected: {selectedPkg}
               </span>
               {selectedMeta && (
-                <span className="rounded-[4px] border border-[#1c2d3f] bg-[#132030] px-2 py-0.5 font-mono text-[10px] font-bold text-[#cbd5e1]">
+                <span className="rounded border border-[#e4e4e7] bg-white px-2 py-0.5 font-mono text-[10px] font-medium text-[#52525b]">
                   {selectedMeta.category}
                 </span>
               )}
@@ -77,23 +119,21 @@ export default function IndexExplorer() {
               href={`https://github.com/KnightShadows/beru_index/tree/main/${selectedPkg}`}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1 font-mono text-xs font-bold text-[#38bdf8] hover:underline"
+              className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-[#2563eb] hover:underline"
             >
               <span>Inspect recipe on GitHub</span>
               <ExternalLinkIcon className="h-3.5 w-3.5" />
             </a>
           </div>
           {selectedMeta && (
-            <p className="text-xs leading-relaxed text-[#93c5fd]">
-              {selectedMeta.summary}
-            </p>
+            <p className="text-xs leading-relaxed text-[#3f3f46]">{selectedMeta.summary}</p>
           )}
           <CopyCode command={`beru add ${selectedPkg}`} />
         </div>
       </div>
 
       {/* Category Filter Tabs */}
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2" role="tablist" aria-label="Package categories">
         {categories.map((cat) => {
           const count = cat === 'All' ? BERU_PACKAGE_CATALOG.length : CATEGORY_COUNTS[cat] ?? 0;
           const isActive = activeCategory === cat;
@@ -101,11 +141,13 @@ export default function IndexExplorer() {
             <button
               key={cat}
               type="button"
+              role="tab"
+              aria-selected={isActive}
               onClick={() => setActiveCategory(cat)}
-              className={`rounded-[6px] border px-3.5 py-1.5 font-mono text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer ${
+              className={`min-h-[36px] rounded-[6px] border px-3 py-1.5 font-mono text-xs font-medium transition-colors cursor-pointer tabular-nums ${
                 isActive
-                  ? 'border-[#38bdf8] bg-[#38bdf8] text-[#030b14]'
-                  : 'border-[#1c2d3f] bg-[#0e1824] text-[#93c5fd] hover:border-[#2d4560] hover:text-white'
+                  ? 'border-[#09090b] bg-[#09090b] text-white'
+                  : 'border-[#e4e4e7] bg-[#fafafa] text-[#3f3f46] hover:border-[#d4d4d8] hover:text-[#09090b]'
               }`}
             >
               {cat} ({count})
@@ -115,14 +157,14 @@ export default function IndexExplorer() {
       </div>
 
       {/* Results Count */}
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-[#64748b]">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-[#71717a] tabular-nums">
         <span>
           Showing {filtered.length} of {BERU_PACKAGE_CATALOG.length} recipes
         </span>
-        <span>Path layout: &lt;package&gt;/&lt;version&gt;/recipe.toml</span>
+        <span translate="no">Path layout: &lt;package&gt;/&lt;version&gt;/recipe.toml</span>
       </div>
 
-      {/* Package Grid with One-Line Use-Case Descriptions */}
+      {/* Package Grid */}
       {filtered.length > 0 ? (
         <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((pkg) => {
@@ -132,36 +174,38 @@ export default function IndexExplorer() {
                 key={pkg.name}
                 type="button"
                 onClick={() => setSelectedPkg(pkg.name)}
-                className={`group flex flex-col justify-between gap-2.5 rounded-[12px] border p-4 text-left transition-all cursor-pointer ${
+                className={`group flex flex-col justify-between gap-2.5 rounded-[9px] border p-4 text-left transition-colors cursor-pointer ${
                   isSelected
-                    ? 'border-[#38bdf8] bg-[#38bdf8] text-[#030b14] shadow-lg'
-                    : 'border-[#1c2d3f] bg-[#0e1824] text-white hover:border-[#2d4560] hover:bg-[#132030]'
+                    ? 'border-[#09090b] bg-[#09090b] text-white'
+                    : 'border-[#e4e4e7] bg-[#fafafa] text-[#09090b] hover:border-[#d4d4d8] hover:bg-white'
                 }`}
               >
                 <div className="flex w-full items-center justify-between gap-2">
                   <span
-                    className={`truncate font-mono text-sm font-bold ${
-                      isSelected ? 'text-[#030b14]' : 'text-white'
+                    className={`truncate font-mono text-sm font-semibold ${
+                      isSelected ? 'text-white' : 'text-[#09090b]'
                     }`}
+                    translate="no"
                   >
                     {pkg.name}
                   </span>
                   <div className="flex shrink-0 items-center gap-1.5">
                     <span
-                      className={`rounded-[4px] px-2 py-0.5 font-mono text-[10px] font-bold ${
+                      className={`rounded px-2 py-0.5 font-mono text-[10px] font-medium ${
                         isSelected
-                          ? 'bg-[#030b14]/15 text-[#030b14]'
-                          : 'bg-[#04070c] text-[#38bdf8] border border-[#1c2d3f]'
+                          ? 'bg-white/15 text-[#e4e4e7]'
+                          : 'bg-white text-[#52525b] border border-[#e4e4e7]'
                       }`}
                     >
                       {pkg.category}
                     </span>
                     <span
-                      className={`flex h-5 w-5 items-center justify-center rounded-[4px] font-mono text-xs font-bold ${
+                      className={`flex h-5 w-5 items-center justify-center rounded font-mono text-xs font-semibold ${
                         isSelected
-                          ? 'bg-[#030b14] text-[#34d399]'
-                          : 'text-[#64748b] group-hover:text-[#38bdf8]'
+                          ? 'bg-white text-[#09090b]'
+                          : 'text-[#71717a] group-hover:text-[#09090b]'
                       }`}
+                      aria-hidden="true"
                     >
                       {isSelected ? <CheckIcon className="h-3 w-3" /> : '+'}
                     </span>
@@ -170,9 +214,7 @@ export default function IndexExplorer() {
 
                 <p
                   className={`text-xs leading-relaxed ${
-                    isSelected
-                      ? 'text-[#04070c]'
-                      : 'text-[#93c5fd]'
+                    isSelected ? 'text-[#d4d4d8]' : 'text-[#52525b]'
                   }`}
                 >
                   {pkg.summary}
@@ -182,8 +224,8 @@ export default function IndexExplorer() {
           })}
         </div>
       ) : (
-        <div className="rounded-[14px] border border-[#1c2d3f] bg-[#0e1824] p-8 text-center">
-          <p className="font-mono text-sm font-semibold text-white">
+        <div className="rounded-[10px] border border-[#e4e4e7] bg-[#fafafa] p-8 text-center">
+          <p className="font-mono text-sm font-semibold text-[#09090b]">
             No matching packages found in {activeCategory}.
           </p>
           <button
@@ -192,7 +234,7 @@ export default function IndexExplorer() {
               setQuery('');
               setActiveCategory('All');
             }}
-            className="mt-3 rounded-[6px] border border-[#38bdf8] px-3.5 py-1.5 font-mono text-xs font-bold uppercase tracking-wider text-[#38bdf8] hover:bg-[#38bdf8] hover:text-[#030b14] transition-colors"
+            className="mt-3 rounded-[6px] border border-[#09090b] px-3.5 py-1.5 font-mono text-xs font-medium text-[#09090b] hover:bg-[#09090b] hover:text-white transition-colors cursor-pointer"
           >
             Reset filters
           </button>

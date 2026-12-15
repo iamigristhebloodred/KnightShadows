@@ -1,0 +1,48 @@
+export interface DocSearchItem {
+  title: string;
+  section: string;
+  href: string;
+}
+
+export const BERU_DOC_LINKS: DocSearchItem[] = [
+  { title: 'The Beru Book — Home', section: 'Start Here', href: '/docs/beru' },
+  { title: 'Getting Started', section: 'Start Here', href: '/docs/beru/getting-started' },
+  { title: 'Migrating from CMake/vcpkg/Conan', section: 'Start Here', href: '/docs/beru/migrating-from-cmake-vcpkg-conan' },
+  { title: 'Adding a Dependency', section: 'Guides', href: '/docs/beru/guide-adding-a-dependency' },
+  { title: 'Writing a Recipe', section: 'Guides', href: '/docs/beru/guide-writing-a-recipe' },
+  { title: 'Publishing to the Registry', section: 'Guides', href: '/docs/beru/guide-publishing-to-the-registry' },
+  { title: 'IDE Integration (CLion, VS Code, Visual Studio)', section: 'Guides', href: '/docs/beru/guide-ide-integration' },
+  { title: 'Beru.toml Manifest', section: 'Reference', href: '/docs/beru/reference-manifest-berutoml' },
+  { title: 'recipe.toml', section: 'Reference', href: '/docs/beru/reference-recipe-toml' },
+  { title: 'Configuration & Environment', section: 'Reference', href: '/docs/beru/reference-configuration-environment' },
+  { title: 'Beru.lock', section: 'Reference', href: '/docs/beru/reference-lockfile' },
+  { title: 'CLI Reference', section: 'Reference', href: '/docs/beru/reference-cli' },
+  { title: 'beru new', section: 'CLI', href: '/docs/beru/reference-cli-new' },
+  { title: 'beru init', section: 'CLI', href: '/docs/beru/reference-cli-init' },
+  { title: 'beru add', section: 'CLI', href: '/docs/beru/reference-cli-add' },
+  { title: 'beru remove', section: 'CLI', href: '/docs/beru/reference-cli-remove' },
+  { title: 'beru update', section: 'CLI', href: '/docs/beru/reference-cli-update' },
+  { title: 'beru outdated', section: 'CLI', href: '/docs/beru/reference-cli-outdated' },
+  { title: 'beru tree', section: 'CLI', href: '/docs/beru/reference-cli-tree' },
+  { title: 'beru resolve', section: 'CLI', href: '/docs/beru/reference-cli-resolve' },
+  { title: 'beru check', section: 'CLI', href: '/docs/beru/reference-cli-check' },
+  { title: 'beru fmt', section: 'CLI', href: '/docs/beru/reference-cli-fmt' },
+  { title: 'beru build', section: 'CLI', href: '/docs/beru/reference-cli-build' },
+  { title: 'beru test', section: 'CLI', href: '/docs/beru/reference-cli-test' },
+  { title: 'beru run', section: 'CLI', href: '/docs/beru/reference-cli-run' },
+  { title: 'beru install', section: 'CLI', href: '/docs/beru/reference-cli-install' },
+  { title: 'beru index update', section: 'CLI', href: '/docs/beru/reference-cli-index-update' },
+  { title: 'beru cache', section: 'CLI', href: '/docs/beru/reference-cli-cache' },
+  { title: 'beru clean', section: 'CLI', href: '/docs/beru/reference-cli-clean' },
+  { title: 'beru recipe', section: 'CLI', href: '/docs/beru/reference-cli-recipe' },
+  { title: 'beru search', section: 'CLI', href: '/docs/beru/reference-cli-search' },
+  { title: 'beru self-update', section: 'CLI', href: '/docs/beru/reference-cli-self-update' },
+  { title: 'beru setup', section: 'CLI', href: '/docs/beru/reference-cli-setup' },
+  { title: 'beru vendor', section: 'CLI', href: '/docs/beru/reference-cli-vendor' },
+  { title: 'Dependency Resolution', section: 'Explanation', href: '/docs/beru/concepts-dependency-resolution' },
+  { title: 'Registry and Index', section: 'Explanation', href: '/docs/beru/concepts-registry-and-index' },
+  { title: 'Architecture', section: 'Explanation', href: '/docs/beru/architecture' },
+  { title: 'Glossary', section: 'Explanation', href: '/docs/beru/glossary' },
+  { title: 'Troubleshooting & FAQ', section: 'Community', href: '/docs/beru/troubleshooting-faq' },
+  { title: 'Contributing', section: 'Community', href: '/docs/beru/contributing' },
+];

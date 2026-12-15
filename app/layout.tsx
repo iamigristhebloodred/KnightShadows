@@ -1,5 +1,6 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
+import SmoothScrollProvider from '@/components/SmoothScrollProvider';
 import './globals.css';
 
 const spaceGrotesk = localFont({
@@ -23,8 +24,12 @@ const jetbrainsMono = localFont({
   display: 'swap',
 });
 
+export const viewport: Viewport = {
+  themeColor: '#fafafa',
+};
+
 export const metadata: Metadata = {
-  title: 'KNIGHTSHADOWS — High-Performance Rust Developer Tooling',
+  title: 'KNIGHTSHADOWS — Local-First Rust Developer Tooling',
   description:
     'KnightShadows builds fast, deterministic, local-first developer tools in Rust: Beru (C++ package manager), beru_index (223+ C++ recipes), and tuipdf (offline TUI PDF optimizer).',
 };
@@ -35,29 +40,17 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark" suppressHydrationWarning>
-      <head>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              (function() {
-                try {
-                  var saved = localStorage.getItem('ks-theme');
-                  if (saved === 'light') {
-                    document.documentElement.classList.remove('dark');
-                  } else {
-                    document.documentElement.classList.add('dark');
-                  }
-                } catch (e) {}
-              })();
-            `,
-          }}
-        />
-      </head>
+    <html lang="en">
       <body
-        className={`${spaceGrotesk.variable} ${inter.variable} ${jetbrainsMono.variable} min-h-screen font-sans`}
+        className={`${spaceGrotesk.variable} ${inter.variable} ${jetbrainsMono.variable} min-h-screen bg-[#fafafa] font-sans text-[#09090b]`}
       >
-        {children}
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-[6px] focus:bg-[#09090b] focus:px-4 focus:py-2.5 focus:font-mono focus:text-xs focus:font-medium focus:text-white focus:shadow-lg"
+        >
+          Skip to main content
+        </a>
+        <SmoothScrollProvider>{children}</SmoothScrollProvider>
       </body>
     </html>
   );
